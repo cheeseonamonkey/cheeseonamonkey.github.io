@@ -12,11 +12,11 @@
 <div class="readout"><strong id="pitch">—</strong><div class="meter"><i class="needle" id="needle" hidden></i></div><div class="row between muted"><span>−50¢</span><span>0</span><span>+50¢</span></div></div>
 <p id="status" class="status muted" role="status">Enable the microphone to begin.</p>
 <div class="action"><button id="capture" class="primary" disabled>Capture &amp; continue</button><button id="skip">Skip</button></div>
-<div class="row between"><label class="muted"><input id="auto" type="checkbox" checked> Auto capture</label><button class="link" id="undo">Undo last</button><button class="link" id="rearm">Re-arm</button></div>
+<div class="row between"><label class="muted"><input id="auto" type="checkbox" checked> Auto capture</label><button class="link" id="undo">Undo last</button><button class="link" id="rearm">Re-arm after muting</button></div>
 <div class="line"><small>Start with your current tuning. Play one string at a time, mute between plucks, and don't retune until the scan is complete.</small></div>
 <div id="done" hidden class="line"><button class="primary" id="showResults">See diagnosis</button> <button id="full">Scan every fret</button></div>
 </div>
-<div id="results" hidden><h2>Findings</h2><p id="coverage" class="muted"></p><div id="findings"></div><h2 class="line">Physical checks</h2><p class="muted">Optional checks distinguish similar acoustic signatures. No adjustments required.</p><div id="questions"></div><h2 class="line">Open chords</h2><p class="muted">Pitch-error spread in cents (lower is better). Simulated tuning removes open-string offsets; it does not correct mechanical errors or equal-tempered interval beating.</p><div class="scroll"><table id="chords"></table></div><h2 class="line">Fifth-fret tuning</h2><p id="chain"></p><div class="line row"><button id="export">Export CSV</button><button id="json">Export JSON</button></div></div>
+<div id="results" hidden><h2>Findings</h2><p id="coverage" class="muted"></p><div id="findings"></div><h2 class="line">Physical checks</h2><p class="muted">Optional checks distinguish similar acoustic signatures. No adjustments required.</p><div id="questions"></div><h2 class="line">Validation tests</h2><p class="muted">Tap any completed test to collect another independent reading.</p><div class="scroll"><table id="validation"></table></div><h2 class="line">Open chords</h2><p class="muted">Pitch-error spread in cents (lower is better). Simulated tuning removes open-string offsets; it does not correct mechanical errors or equal-tempered interval beating.</p><div class="scroll"><table id="chords"></table></div><h2 class="line">Fifth-fret tuning</h2><p id="chain"></p><div class="line row"><button id="export">Export CSV</button><button id="json">Export JSON</button></div></div>
 <div id="map" hidden><div class="row between"><h2 style="margin:0">Fret map</h2><select id="view"><option value="relative">Relative</option><option value="absolute">Absolute</option></select></div><p class="muted">Tap a fret to measure it again. Open cells show absolute tuning; relative values subtract that string's open baseline.</p><div class="scroll"><table id="grid"></table></div><p class="muted">Blue = flat, orange = sharp, pale green = within ±5¢. Unmeasured frets are not interpolated.</p></div>
 <div id="settings" hidden><h2>Scan setup</h2><div class="settings-grid">
 <label><span class="label">Scan mode</span><select id="mode"><option value="adaptive">Adaptive</option><option value="full">Every fret</option></select></label>
@@ -37,7 +37,8 @@ const has=(...v)=>v.every(Number.isFinite);
 function values(state,s,f,k="normal"){return (state.data[id(s,f,k)]||[]).map(x=>x.c)}
 function read(state,s,f,k="normal"){return median(values(state,s,f,k))}
 function delta(state,s,f,k="normal"){const a=read(state,s,f,k),b=read(state,s,0);return has(a,b)?a-b:null}
-function drift(state,s){const a=read(state,s,0),b=read(state,s,0,"drift");return has(a,b)?b-a:null}
+function drift(state,s){const a=read(state,s,0),b=values(state,s,0,"drift").at(-1);return has(a,b)?b-a:null}
+function unstableOpen(state,s){const d=drift(state,s),a=values(state,s,0);return (has(d)&&Math.abs(d)>=6)||(a.length>=2&&spread(a)>=6)}
 function octave(state,s){const a=read(state,s,12),b=read(state,s,12,"harmonic");return has(a,b)?a-b:null}
 function pressure(state,s,f){const a=read(state,s,f),b=read(state,s,f,"light");return has(a,b)?a-b:null}
 function capoEffect(state,s,f){const a=read(state,s,f),b=read(state,s,1),c=read(state,s,f,"capo"),d=read(state,s,1,"capo");return has(a,b,c,d)?(a-b)-(c-d):null}
@@ -57,8 +58,8 @@ function hypotheses(state){
  const result=[], add=(s,type,score,body,action)=>result.push({s,type,score,body,action});
  for(let s=0;s<6;s++){
   const r=f=>delta(state,s,f), low=[1,2,3].map(r), d=drift(state,s), o=octave(state,s), p=pressure(state,s,1), p12=pressure(state,s,12), cap=capoEffect(state,s,3);
-  const unstable=has(d)&&Math.abs(d)>=6;
-  if(unstable)add(s,"Tuning drift",100,"Open pitch changed "+fmt(d)+" during the string scan. Mechanical attribution is unreliable.","Check tuning stability, fresh strings and nut binding; repeat the scan.");
+  const unstable=unstableOpen(state,s);
+  if(unstable)add(s,"Tuning drift",100,"Open recheck: "+fmt(d)+"; initial pluck spread: "+fmt(spread(values(state,s,0)))+". Mechanical attribution is unreliable.","Check tuning stability, fresh strings and nut binding; repeat the scan.");
   const repeats=range(state.max+1).filter(f=>values(state,s,f).length>1&&spread(values(state,s,f))>=6);
   if(repeats.length)add(s,"Poor repeatability",85,"Independent plucks differ by ≥6¢ at frets "+repeats.join(", ")+".","Compare pressure, plucking force and string condition; repeat in a quiet room.");
   if(unstable)continue;
@@ -68,7 +69,7 @@ function hypotheses(state){
    add(s,"Nut / low-fret geometry",score,"Frets 1–3: "+low.map(fmt).join(", ")+". "+(has(p)?"Normal − light at fret 1: "+fmt(p)+". ":"")+(has(cap)?"Capo changes the 1→3 interval by "+fmt(cap)+". ":"")+(physical==="large"?"Visible clearance at fret 1 when holding fret 3.":""),"Check nut-slot clearance with the third-fret test. Do not file based on pitch alone.");
   }
   if(has(p)&&p>=5||has(p12)&&p12>=5)add(s,"Pressure-sensitive pitch",75,"Normal minus minimum clean pressure: "+[p,p12].map(fmt).join(" / ")+" at frets 1 / 12.","Use minimum clean fretting pressure; inspect action and fret height if it still takes excessive force.");
-  if(has(o)&&Math.abs(o)>=6){const light=has(p12)?o-p12:null;add(s,"Octave compensation",has(light)&&Math.abs(light)>=6?80:45,"Fretted − harmonic: "+fmt(o)+(has(light)?"; light-pressure estimate "+fmt(light):"")+".","After relief, action and nut checks, "+(o>0?"lengthen":"shorten")+" an adjustable saddle if the error persists. Fixed saddles need a technician.");}
+  if(has(o)&&Math.abs(o)>=6){const light=has(p12)?o-p12:null;add(s,"Octave compensation",has(light)&&Math.abs(light)>=6?80:45,"Fretted − harmonic: "+fmt(o)+(has(light)?"; light-pressure estimate "+fmt(light):"")+".","After relief, action and nut checks, "+(o>0?"lengthen":"shorten")+" an adjustable saddle if the error persists. "+(state.instrument==="acoustic"||state.instrument==="classical"?"On a fixed acoustic/classical saddle, have a technician assess compensation.":"Fixed saddles need a technician."));}
   if(has(r(3),r(7),r(12))&&r(7)>Math.max(r(3),r(12))+6)add(s,"Mid-neck action / relief",55,"Fret 7 is sharper than both frets 3 and 12.","Measure relief and string action before changing the saddle.");
   for(let f=2;f<state.max;f++){const a=r(f-1),b=r(f),c=r(f+1);if(has(a,b,c)&&Math.abs(b-(a+c)/2)>=8){const confirmed=values(state,s,f).length>=2&&spread(values(state,s,f))<6;add(s,"Local fret anomaly",confirmed?65:32,"Fret "+f+" differs from its neighbors by "+fmt(b-(a+c)/2)+".","Check fret crown, wear, buzzing and string damage; confirm with a new pluck.");}}
  }
@@ -77,7 +78,7 @@ function hypotheses(state){
 function followups(state){
  const jobs=[], add=(s,f,k,why,min=1,p=0)=>jobs.push(task(s,f,k,why,"Investigate",min,p));
  for(let s=0;s<6;s++){
-  if(has(drift(state,s))&&Math.abs(drift(state,s))>=6)continue;
+  if(unstableOpen(state,s))continue;
   const r=f=>delta(state,s,f), o=octave(state,s);
   for(let f=1;f<=state.max;f++){
    const v=r(f), a=values(state,s,f);
@@ -127,7 +128,7 @@ function renderScan(){
  const count=Object.values(state.data).reduce((sum,a)=>sum+a.length,0);
  $("phase").textContent=current?.phase||"Complete";$("count").textContent=count+" captures";$("progress").value=complete/total;
  $("target").textContent=current?names[current.s]+" · "+label(current):"Scan complete";
- $("instruction").textContent=current?current.why:"Inspect the diagnosis, or expand the fret map.";
+ $("instruction").textContent=current?(current.k!=="capo"&&state.capo==="yes"?"No capo. ":"")+current.why:"Inspect the diagnosis, or expand the fret map.";
  $("expected").textContent=current?"Expected "+note(tuning[current.s]+current.f)+" · "+hz(tuning[current.s]+current.f,state.ref).toFixed(2)+" Hz"+(current.min>1?" · Pluck "+(Math.min(values(state,current.s,current.f,current.k).length,current.min-1)+1)+"/"+current.min:""):"";
  $("done").hidden=!!current;$("skip").disabled=!current;$("undo").disabled=!state.history.length;$("ref").disabled=!!count;$("pitch").textContent="—";$("needle").hidden=true;
  $("status").textContent=audio?"Mute, then pluck the indicated note.":"Enable the microphone to begin.";
@@ -154,6 +155,8 @@ function renderResults(){
  question("action","Action at fret 12","Compare string height from fret crown to string underside with the maker's setup specifications.",[["unknown","Not measured"],["normal","Within specification"],["high","Higher than specification"],["low","Lower than specification"]]);
  question("buzz","Fret behavior","Do any notes buzz, choke or decay unusually quickly?",[["unknown","Not checked"],["none","No obvious issues"],["local","Localized to particular frets"],["many","Across many frets"]]);
  for(const [key,msg] of [["relief",state.answers.relief==="large"?"Large observed relief supports a mid-neck action investigation.":state.answers.relief==="none"?"No apparent relief may indicate a straight neck or backbow; check specifications.":""],["action",state.answers.action==="high"?"High measured action can contribute to sharpening under fretting.":""],["buzz",state.answers.buzz==="local"?"Localized buzz or choking supports inspecting fret level and wear.":""]])if(msg)qs.append(el("p",msg,"muted"));
+ const checks=$("validation");checks.replaceChildren();const vh=checks.insertRow();for(const x of ["String","Open drift","Octave error","Pressure 1","Pressure 12"])vh.append(el("th",x));
+ for(let s=0;s<6;s++){const row=checks.insertRow();row.append(el("th",names[s]));for(const [f,k,v,why] of [[0,"drift",drift(state,s),"Recheck open pitch without retuning."],[12,"harmonic",octave(state,s),"Touch the 12th fret lightly, pluck and lift."],[1,"light",pressure(state,s,1),"Fret 1 with minimum clean pressure."],[12,"light",pressure(state,s,12),"Fret 12 with minimum clean pressure."]]){const b=el("button",fmt(v),v===null?"":Math.abs(v)<=5?"ok":v<0?"flat":"sharp");b.setAttribute("aria-label",names[s]+" "+k+" fret "+f+" "+fmt(v));b.onclick=()=>{state.skipped=state.skipped.filter(x=>x!==id(s,f,k));persist();pick(task(s,f,k,why,"Manual validation",values(state,s,f,k).length+1));navigate("scan")};row.insertCell().append(b)}}
  const table=$("chords");table.replaceChildren();const head=table.insertRow();for(const x of ["Chord","As played","Open tuned","5th-fret tuned"])head.append(el("th",x));
  for(const c of chordScores(state)){const row=table.insertRow();for(const x of [c.name,...[c.actual,c.independent,c.chain].map(v=>v===null?"—":v.toFixed(1)+"¢")])row.insertCell().textContent=x}
  let total=0, offsets=[fmt(0)];for(let s=0;s<5;s++){const v=delta(state,s,s===3?4:5);total=has(total,v)?total+v:null;offsets.push(fmt(total))}
@@ -177,7 +180,7 @@ class Listener{
   ready=correct&&readings.length>=5&&width<=4?{c:median(readings),spread:width,clarity:median(this.frames.map(x=>x.clarity)),rms:median(this.frames.map(x=>x.rms))}:null;
   $("capture").disabled=!ready;
   $("pitch").textContent=fmt(ready?.c??v);$("needle").hidden=v===null;if(v!==null)$("needle").style.left=Math.min(100,Math.max(0,50+(ready?.c??v)))+"%";
-  $("status").textContent=ready?"Stable · "+Math.round(ready.clarity*100)+"% clarity":!valid?"Pluck "+names[current.s]+"; keep other strings muted.":!correct?"Wrong note · expected "+note(tuning[current.s]+current.f):"Let the note settle…";
+  $("status").textContent=ready?"Stable · "+Math.round(ready.clarity*100)+"% clarity":this.wait?"Mute the string before the next pluck.":!valid?"Pluck "+names[current.s]+"; keep other strings muted.":!correct?"Wrong note · expected "+note(tuning[current.s]+current.f):"Let the note settle…";
   if(ready&&$("auto").checked)accept();
  }
  close(){clearInterval(this.timer);this.stream.getTracks().forEach(t=>t.stop());this.ctx.close().catch(()=>{})}
@@ -198,7 +201,7 @@ function download(name,type,content){const url=URL.createObjectURL(new Blob([con
 function sync(){for(const k of ["mode","max","capo","instrument","strings","ref"])$(k).value=state[k];$("importOld").hidden=!oldData()||!!Object.keys(state.data).length}
 for(const k of ["mode","max","capo","instrument","strings","ref"])$(k).onchange=()=>{const v=["max","ref"].includes(k)?Number($(k).value):$(k).value;if(k==="ref"&&(!Number.isFinite(v)||v<415||v>466)){sync();return}state[k]=v;persist();advance()};
 for(const b of document.querySelectorAll("nav button"))b.onclick=()=>navigate(b.dataset.tab);
-$("mic").onclick=start;$("capture").onclick=accept;$("skip").onclick=skip;$("undo").onclick=undo;$("rearm").onclick=()=>{audio?.arm(true);ready=null;$("capture").disabled=true};$("showResults").onclick=()=>navigate("results");$("full").onclick=()=>{state.mode="full";sync();persist();advance()};$("view").onchange=renderMap;
+$("mic").onclick=start;$("capture").onclick=accept;$("skip").onclick=skip;$("undo").onclick=undo;$("rearm").onclick=()=>{audio?.arm();ready=null;$("capture").disabled=true};$("showResults").onclick=()=>navigate("results");$("full").onclick=()=>{state.mode="full";sync();persist();advance()};$("view").onchange=renderMap;
 $("reset").onclick=()=>{if(confirm("Start a new scan? Export current results first if you want to keep them.")){const {mode,max,capo,instrument,strings,ref}=state;state={...newState(),mode,max,capo,instrument,strings,ref};sync();persist();advance();navigate("scan")}};
 $("importOld").onclick=()=>{const old=oldData();if(!old||!confirm("Import legacy normal notes? They lack quality and drift metadata. For diagnosis, a fresh scan is preferable."))return;for(const [k,a] of Object.entries(old.data||{}))if(/^[0-5]:([0-9]|1[0-9]|2[0-4])$/.test(k)&&Array.isArray(a))state.data[k+":normal"]=a.filter(Number.isFinite).map(c=>({c,legacy:true}));sync();persist();advance();navigate("scan")};
 $("export").onclick=()=>{const rows=["string,fret,test,attempt,cents,frame_spread,clarity,rms,time"];for(const [k,a] of Object.entries(state.data)){const [s,f,test]=k.split(":");a.forEach((x,i)=>rows.push([names[s],f,test,i+1,x.c,x.spread??"",x.clarity??"",x.rms??"",x.time?new Date(x.time).toISOString():""].join(",")))}download("fretcheck.csv","text/csv",rows.join("\n"))};$("json").onclick=()=>download("fretcheck.json","application/json",JSON.stringify(state,null,2));
