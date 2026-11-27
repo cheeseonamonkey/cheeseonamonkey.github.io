@@ -1,106 +1,207 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FretCheck — Guitar intonation diagnostics</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#161616"><title>FretCheck</title>
 <style>
-:root{color-scheme:dark;--bg:#15131a;--panel:#211e29;--fg:#f2eef7;--muted:#bbb2c5;--line:#41394c;--accent:#c6a5ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:20px 14px 50px}h1{font-size:32px;margin:0}h2{font-size:18px;margin:0 0 8px}p{margin:8px 0;color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:14px 0}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}button,select{font:inherit;background:#322c3a;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--accent);color:#211431;font-weight:700}small,label{color:var(--muted)}#target{font-size:25px;font-weight:700;margin-top:12px}#pitch{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums}#meter{position:relative;height:12px;background:linear-gradient(90deg,#78a8ff,#35303d 45%,#35303d 55%,#ffac75);border-radius:12px;margin:12px 0}#meter:after{content:"";position:absolute;left:50%;width:1px;height:100%;background:white}#needle{position:absolute;top:-4px;height:20px;width:5px;background:white;border-radius:4px;transform:translateX(-50%)}.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.scroll{overflow:auto}table{border-spacing:3px;width:100%;font-variant-numeric:tabular-nums}th{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}th:first-child{position:sticky;left:0;background:var(--panel);z-index:1}td button{width:100%;min-width:42px;padding:9px 3px;font-size:12px;border:1px solid transparent}td button.selected{outline:2px solid var(--accent)}td button.flat{background:#253c5b;color:#b3d3ff}td button.sharp{background:#593b2a;color:#ffd0ae}td button.ok{background:#28483c;color:#b5ead2}#status{min-height:24px}#report p{color:var(--fg)}a{color:var(--accent)}details{color:var(--muted)}summary{cursor:pointer}progress{width:100%;accent-color:var(--accent)}
+:root{color-scheme:dark;--bg:#161616;--fg:#eee;--muted:#aaa;--line:#373737;--accent:#d2e6ad;--flat:#96b9e9;--sharp:#e9b28d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom))}h1{font-size:22px;letter-spacing:-.04em;margin:0}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0}p{margin:8px 0}small,.muted{color:var(--muted);font-size:13px}button,select,input{font:inherit;color:inherit}button,select,input[type=number]{background:transparent;border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}button{cursor:pointer}button:disabled{opacity:.35;cursor:default}button.primary{background:var(--accent);color:#181e12;border-color:var(--accent);font-weight:650}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button.link{border:0;padding:8px 0;color:var(--muted)}nav{display:flex;gap:16px;border-bottom:1px solid var(--line);margin:18px 0}nav button{border:0;border-radius:0;color:var(--muted);padding:10px 3px}nav button[aria-selected=true]{border-bottom:2px solid var(--accent);color:var(--fg)}[hidden]{display:none!important}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.grow{flex:1}.stack{display:grid;gap:12px}.line{border-top:1px solid var(--line);padding:15px 0}.readout{padding:16px 0;text-align:center}.readout strong{font-size:clamp(38px,12vw,64px);line-height:1.15;letter-spacing:-.06em;font-variant-numeric:tabular-nums}.meter{height:24px;position:relative;margin:14px 8px 5px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,transparent 49.8%,#aaa 50%,transparent 50.2%)}.meter:before{content:"";position:absolute;left:45%;width:10%;height:100%;background:#d2e6ad15}.needle{position:absolute;height:24px;width:3px;transform:translateX(-50%);background:var(--accent);border-radius:2px}.target{font-size:clamp(30px,9vw,46px);letter-spacing:-.04em;font-weight:650;margin:3px 0;line-height:1.2}.action{display:grid;grid-template-columns:1fr auto;gap:8px}.action button{min-height:52px}.status{min-height:46px;text-align:center}.scroll{overflow-x:auto;overscroll-behavior-x:contain}table{border-collapse:separate;border-spacing:3px;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--muted);white-space:nowrap;text-align:left}th:first-child{position:sticky;left:0;background:var(--bg);z-index:1}td{text-align:right}td button{font-size:12px;min-width:43px;padding:4px;min-height:44px}td button.sel{outline:1px solid var(--accent)}.flat{color:var(--flat)}.sharp{color:var(--sharp)}.ok{color:var(--accent)}.report-item{border-top:1px solid var(--line);padding:14px 0}.report-item p{font-size:14px}.label{display:block;color:var(--muted);font-size:13px;margin-bottom:4px}label select{width:100%}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}details{margin:16px 0}summary{cursor:pointer;min-height:36px}a{color:var(--accent)}progress{width:100%;height:5px;accent-color:var(--accent)}.question{border-top:1px solid var(--line);padding:14px 0}.question select{width:100%}@media(min-width:650px){main{padding:28px 24px}.action{grid-template-columns:2fr 1fr}.settings-grid{grid-template-columns:repeat(3,1fr)}} 
 </style></head><body><main>
-<h1>FretCheck</h1><p>Measure the guitar, not just its tuning. Standard EADGBE · A4 = 440 Hz.</p>
-<section><div class="row"><button class="primary" id="mic">Start microphone</button><label>Scan <select id="mode"><option value="adaptive">Adaptive</option><option value="full">Every fret</option></select></label><label>Up to <select id="max"><option>12</option><option>15</option><option>19</option><option>20</option><option>21</option><option>22</option><option>24</option></select></label></div>
-<p>Keep your current tuning for the first scan. Mute other strings, fret normally, pluck once, and let the note settle. Capture when stable. Do not retune during the scan.</p>
-<div id="target"></div><small id="reason"></small><div id="pitch">—</div><div id="meter"><span id="needle" hidden></span></div><div class="scale"><span>−50¢ flat</span><span>0</span><span>+50¢ sharp</span></div>
-<p id="status" role="status">Microphone off.</p>
-<div class="row"><button id="capture" class="primary" disabled>Capture &amp; next</button><button id="skip">Skip</button><button id="clear">Clear note</button><label><input type="checkbox" id="auto"> Hands-free capture</label></div><p id="progressText"></p><progress id="progress" max="1" value="0"></progress>
-</section>
-<section><div class="row"><h2 style="margin:0;flex:1">Fret map</h2><label>Show <select id="view"><option value="relative">Relative to open</option><option value="absolute">Absolute tuning</option></select></label></div><p>Tap any cell to measure or repeat it. Relative cents remove each string's open tuning error; open cells always show absolute error.</p><div class="scroll"><table id="grid"></table></div><small>Blue: flat · Green: ±5¢ · Orange: sharp · —: unmeasured. Blank relative cells need an open-string baseline.</small></section>
-<section><h2>Diagnosis</h2><div id="report"></div><div class="row"><button id="csv">Export CSV</button><button id="reset">Reset scan</button></div></section>
-<details><summary>Method, limitations and sources</summary><p>Pitchy uses the McLeod pitch method (normalized autocorrelation). Capture uses the median of stable frames, rejects low clarity and wrong notes, and asks for repeated plucks on abnormal results. The adaptive policy samples 42 baseline positions, then fills suspicious gaps and repeats abnormal notes. Thresholds are pragmatic heuristics, not validated clinical-style classifiers. Choose Every fret for exhaustive coverage. Results are stored locally; no audio is recorded or uploaded. Pitch library downloads from a CDN.</p><p>Fretting stretches a string; stiffness, nut geometry, action and saddle compensation all influence pitch. The usual 12th-fret harmonic comparison is useful but cannot establish the accuracy of every fret. Check with fresh strings and consistent pressure before modifying anything. Equal-tempered major thirds are not beatless even with perfect setup.</p><p><a href="https://doi.org/10.1121/10.0026483">Classical guitar intonation and compensation (JASA, 2024)</a> · <a href="https://www.stewmac.com/video-and-ideas/tool-demo-videos/how-to-intonate-a-guitar/">StewMac intonation guide</a> · <a href="https://github.com/ianprime0509/pitchy">Pitchy / McLeod pitch method</a></p></details>
+<header class="row between"><h1>FretCheck</h1><button id="mic">Enable mic</button></header>
+<p class="muted">Guitar intonation, measured fret by fret.</p>
+<nav aria-label="Views"><button data-tab="scan" aria-selected="true">Scan</button><button data-tab="results" aria-selected="false">Diagnosis</button><button data-tab="map" aria-selected="false">Fret map</button><button data-tab="settings" aria-selected="false">Setup</button></nav>
+<div id="scan">
+<div class="row between"><small id="phase"></small><small id="count"></small></div><progress id="progress" max="1" value="0"></progress>
+<div class="line" style="border:0"><div class="target" id="target"></div><p id="instruction"></p><small id="expected"></small></div>
+<div class="readout"><strong id="pitch">—</strong><div class="meter"><i class="needle" id="needle" hidden></i></div><div class="row between muted"><span>−50¢</span><span>0</span><span>+50¢</span></div></div>
+<p id="status" class="status muted" role="status">Enable the microphone to begin.</p>
+<div class="action"><button id="capture" class="primary" disabled>Capture &amp; continue</button><button id="skip">Skip</button></div>
+<div class="row between"><label class="muted"><input id="auto" type="checkbox" checked> Auto capture</label><button class="link" id="undo">Undo last</button><button class="link" id="rearm">Re-arm</button></div>
+<div class="line"><small>Start with your current tuning. Play one string at a time, mute between plucks, and don't retune until the scan is complete.</small></div>
+<div id="done" hidden class="line"><button class="primary" id="showResults">See diagnosis</button> <button id="full">Scan every fret</button></div>
+</div>
+<div id="results" hidden><h2>Findings</h2><p id="coverage" class="muted"></p><div id="findings"></div><h2 class="line">Physical checks</h2><p class="muted">Optional checks distinguish similar acoustic signatures. No adjustments required.</p><div id="questions"></div><h2 class="line">Open chords</h2><p class="muted">Pitch-error spread in cents (lower is better). Simulated tuning removes open-string offsets; it does not correct mechanical errors or equal-tempered interval beating.</p><div class="scroll"><table id="chords"></table></div><h2 class="line">Fifth-fret tuning</h2><p id="chain"></p><div class="line row"><button id="export">Export CSV</button><button id="json">Export JSON</button></div></div>
+<div id="map" hidden><div class="row between"><h2 style="margin:0">Fret map</h2><select id="view"><option value="relative">Relative</option><option value="absolute">Absolute</option></select></div><p class="muted">Tap a fret to measure it again. Open cells show absolute tuning; relative values subtract that string's open baseline.</p><div class="scroll"><table id="grid"></table></div><p class="muted">Blue = flat, orange = sharp, pale green = within ±5¢. Unmeasured frets are not interpolated.</p></div>
+<div id="settings" hidden><h2>Scan setup</h2><div class="settings-grid">
+<label><span class="label">Scan mode</span><select id="mode"><option value="adaptive">Adaptive</option><option value="full">Every fret</option></select></label>
+<label><span class="label">Highest fret</span><select id="max"><option>12</option><option>15</option><option>19</option><option>20</option><option>21</option><option>22</option><option>24</option></select></label>
+<label><span class="label">Instrument</span><select id="instrument"><option value="unknown">Unspecified</option><option value="electric">Electric</option><option value="acoustic">Steel acoustic</option><option value="classical">Classical</option></select></label>
+<label><span class="label">Strings</span><select id="strings"><option value="unknown">Unsure</option><option value="fresh">Fresh / settled</option><option value="old">Old / worn</option></select></label>
+<label><span class="label">Capo available?</span><select id="capo"><option value="no">No</option><option value="yes">Yes</option></select></label>
+<label><span class="label">A4 reference (Hz)</span><input id="ref" type="number" min="415" max="466" step="1" style="width:100%"></label></div>
+<p class="muted">Standard tuning EADGBE. The reference frequency is locked after measurement begins.</p><div class="line row"><button id="reset">New scan</button><button id="importOld" hidden>Import previous version</button></div>
+<details><summary>How it works</summary><p>Baseline: two independent open plucks per string, low frets, fifth/fourth tuning references, mid-neck, fretted octave, harmonic and open-pitch recheck. Adaptive follow-ups use repeatability, local gradients, pressure and optional capo comparisons. Physical observations supplement pitch measurements.</p><p>Scores rank screening clues, not probabilities. Thresholds are practical heuristics and not calibrated against a repair dataset. The capo comparison is confounded by capo pressure and geometry; the third-fret clearance check is more direct. A microphone cannot measure neck relief or nut slot height. Audio stays on your device; Pitchy loads from jsDelivr.</p><p><a href="https://doi.org/10.1121/10.0026483">Guitar intonation and compensation (JASA, 2024)</a> · <a href="https://www.fender.com/articles/maintenance/intonation-101">Fender intonation guide</a> · <a href="https://www.stewmac.com/video-and-ideas/online-resources/learn-about-guitar-nut-and-saddle-setup-and-repair/5-things-your-guitar-nut-must-get-right/">StewMac nut setup</a> · <a href="https://github.com/ianprime0509/pitchy">Pitchy</a></p></details></div>
 </main><script type="module">
-function median(values){const a=[...values].sort((a,b)=>a-b),m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
-function key(s,f){return s+":"+f}
-function reading(data,s,f){const a=data[key(s,f)];return a?.length?median(a):null}
-function relative(data,s,f){const a=reading(data,s,f),b=reading(data,s,0);return a===null||b===null?null:a-b}
-function recommend(data,skipped,mode,max){
- const candidates=[],fresh=(s,f)=>!skipped.has(key(s,f))&&reading(data,s,f)===null;
- for(let s=0;s<6;s++)if(fresh(s,0))return [s,0,"Open-string baseline"];
- for(let s=0;s<6;s++)for(const f of [1,2,3,s===3?4:5,7,12])if(fresh(s,f))return [s,f,"Baseline: low frets, tuning reference, middle and octave"];
- if(mode==="full"){for(let s=0;s<6;s++)for(let f=1;f<=max;f++)if(fresh(s,f))return [s,f,"Full scan"];}
- else for(let s=0;s<6;s++)for(let f=1;f<=max;f++){
-   if(!fresh(s,f))continue;
-   const nearby=[relative(data,s,f-1),relative(data,s,f+1)].filter(x=>x!==null);
-   const shared=Array.from({length:6},(_,i)=>relative(data,i,f)).filter(x=>x!==null);
-   let score=Math.max(0,...nearby.map(Math.abs),...shared.map(x=>Math.abs(x)*.7));
-   if(nearby.length===2)score=Math.max(score,Math.abs(nearby[0]-nearby[1])*1.5);
-   if(score>=7)candidates.push([s,f,"Fill a gap near an abnormal measurement",score]);
- }
- for(let s=0;s<6;s++)for(let f=0;f<=max;f++){
-   const a=data[key(s,f)]||[];if(skipped.has(key(s,f))||!a.length||a.length>=3)continue;
-   const r=relative(data,s,f), spread=Math.max(...a)-Math.min(...a);
-   if(a.length===1&&f&&r!==null&&Math.abs(r)>=8)candidates.push([s,f,"Confirm abnormal pitch with a fresh pluck",18+Math.min(12,Math.abs(r))]);
-   if(a.length===2&&spread>=4)candidates.push([s,f,"Resolve inconsistent repeat measurements",40]);
- }
- return candidates.sort((a,b)=>b[3]-a[3])[0]?.slice(0,3)||null;
-}
-const $=id=>document.getElementById(id), midi=[40,45,50,55,59,64], strings=["6 · E","5 · A","4 · D","3 · G","2 · B","1 · E"], notes=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"], hz=n=>440*2**((n-69)/12), cents=(a,b)=>1200*Math.log2(a/b), note=n=>notes[n%12]+(Math.floor(n/12)-1), signed=n=>(n>=0?"+":"")+n.toFixed(1), range=n=>Array.from({length:n},(_,i)=>i), storage="fretcheck-v1";
-let data={},skipped=new Set(), target=null, reason="", ctx=null,stream=null,timer=null,starting=false, frames=[], stable=null, lastChange=0, requireRelease=false,lastHz=null;
-try{const saved=JSON.parse(localStorage.getItem(storage)||"{}");data=saved.data||{};skipped=new Set(saved.skipped||[]);if(saved.mode)$("mode").value=saved.mode;if(saved.max)$("max").value=saved.max}catch{}
-const max=()=>Number($("max").value), mode=()=>$("mode").value;
-function save(){try{localStorage.setItem(storage,JSON.stringify({data,skipped:[...skipped],mode:mode(),max:max()}))}catch{}}
-function select(s,f,why){target=[s,f];reason=why;frames=[];stable=null;lastChange=performance.now();$("capture").disabled=true;render()}
-function next(){const t=recommend(data,skipped,mode(),max());if(t)select(...t);else{target=null;frames=[];stable=null;$("capture").disabled=true;reason="Scan complete. Tap a cell to investigate further.";render()}}
-function capture(){if(!target||stable===null)return;const [s,f]=target,k=key(s,f);(data[k]??=[]).push(stable);skipped.delete(k);requireRelease=true;save();next()}
-function render(){
- $("target").textContent=target?strings[target[0]]+" · "+(target[1]?"Fret "+target[1]:"Open")+" · "+note(midi[target[0]]+target[1]):"Scan complete";
- $("reason").textContent=reason;const absolute=$("view").value==="absolute";
- const table=$("grid");table.replaceChildren();const head=table.insertRow();for(const label of ["String",...range(max()+1)]){const th=document.createElement("th");th.textContent=label;head.append(th)}
- for(let s=5;s>=0;s--){const row=table.insertRow(), th=document.createElement("th");th.textContent=strings[s];row.append(th);for(let f=0;f<=max();f++){
-  const cell=row.insertCell(),btn=document.createElement("button"),v=absolute||f===0?reading(data,s,f):relative(data,s,f);
-  btn.textContent=v===null?"—":signed(v);btn.title=(data[key(s,f)]?.length||0)+" captures";btn.setAttribute("aria-label",strings[s]+" fret "+f+" "+(v===null?"unmeasured":signed(v)+" cents"));
-  if(v!==null)btn.classList.add(Math.abs(v)<=5?"ok":v<0?"flat":"sharp");if(target?.[0]===s&&target[1]===f)btn.classList.add("selected");
-  btn.onclick=()=>{skipped.delete(key(s,f));select(s,f,"Manual measurement / repeat")};cell.append(btn)
- }}
- const total=6*(max()+1),done=range(6).reduce((a,s)=>a+range(max()+1).filter(f=>reading(data,s,f)!==null).length,0);
- $("progressText").textContent=done+" / "+total+" positions measured"+(mode()==="adaptive"?" · adaptive scan need not cover every position":"");$("progress").value=done/total;report();
-}
-function report(){
- const lines=[], add=(title,body)=>lines.push([title,body]), allOpen=range(6).every(s=>reading(data,s,0)!==null);
+
+const tuning=[40,45,50,55,59,64], names=["Low E","A","D","G","B","High E"], notes=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+const chords={E:[0,2,2,1,0,0],Em:[0,2,2,0,0,0],A:[null,0,2,2,2,0],Am:[null,0,2,2,1,0],D:[null,null,0,2,3,2],Dm:[null,null,0,2,3,1],G:[3,2,0,0,0,3],C:[null,3,2,0,1,0]};
+const range=n=>Array.from({length:n},(_,i)=>i), median=a=>{const v=[...a].sort((x,y)=>x-y),i=v.length>>1;return v.length?v.length%2?v[i]:(v[i-1]+v[i])/2:null};
+const id=(s,f,k="normal")=>s+":"+f+":"+k, hz=(n,a=440)=>a*2**((n-69)/12), cents=(a,b)=>1200*Math.log2(a/b), note=n=>notes[(n%12+12)%12]+(Math.floor(n/12)-1), fmt=n=>n===null||!Number.isFinite(n)?"—":(n>=0?"+":"")+n.toFixed(1)+"¢";
+const has=(...v)=>v.every(Number.isFinite);
+function values(state,s,f,k="normal"){return (state.data[id(s,f,k)]||[]).map(x=>x.c)}
+function read(state,s,f,k="normal"){return median(values(state,s,f,k))}
+function delta(state,s,f,k="normal"){const a=read(state,s,f,k),b=read(state,s,0);return has(a,b)?a-b:null}
+function drift(state,s){const a=read(state,s,0),b=read(state,s,0,"drift");return has(a,b)?b-a:null}
+function octave(state,s){const a=read(state,s,12),b=read(state,s,12,"harmonic");return has(a,b)?a-b:null}
+function pressure(state,s,f){const a=read(state,s,f),b=read(state,s,f,"light");return has(a,b)?a-b:null}
+function capoEffect(state,s,f){const a=read(state,s,f),b=read(state,s,1),c=read(state,s,f,"capo"),d=read(state,s,1,"capo");return has(a,b,c,d)?(a-b)-(c-d):null}
+function spread(v){return v.length?Math.max(...v)-Math.min(...v):null}
+function task(s,f,k,why,phase,min=1,priority=0){return {s,f,k,why,phase,min,priority,key:id(s,f,k)}}
+function baseline(state){
+ const jobs=[], add=(s,f,k,why,min=1)=>jobs.push(task(s,f,k,why,"Baseline",min));
  for(let s=0;s<6;s++){
-   const rel=f=>relative(data,s,f), low=[1,2,3].map(rel), middle=rel(7), octave=rel(12), tag=strings[s];
-   if(low.every(x=>x!==null)&&median(low)>=8&&low[0]>=low[2]+3)add(tag+" · Low-fret sharpening","Frets 1–3 trend sharp near the nut. Check nut-slot clearance and compare light vs normal pressure.");
-   if(octave!==null&&Math.abs(octave)>=8)add(tag+" · Octave "+signed(octave)+"¢","Compare the 12th harmonic and fretted note after checking action. "+(octave>0?"Lengthening the string at an adjustable saddle may help.":"Shortening the string at an adjustable saddle may help."));
-   if(middle!==null&&octave!==null&&low[2]!==null&&middle>Math.max(low[2],octave)+7)add(tag+" · Mid-neck bulge","Check relief, action and pressure before saddle adjustment.");
-   for(let f=2;f<max();f++){const a=rel(f-1),b=rel(f),c=rel(f+1);if(a!==null&&b!==null&&c!==null&&Math.abs(b-(a+c)/2)>=9)add(tag+" · Fret "+f+" local anomaly","Repeat; inspect fret crown, wear and string condition if reproducible.")}
+  add(s,0,"normal","Original open pitch. Do not retune during this scan.",2);
+  for(const f of [...new Set([1,2,3,s===3?4:5,7,12,...(state.max>12?[state.max]:[])])])add(s,f,"normal",f<=3?"Low-fret and open-chord accuracy.":f===12?"Fretted octave reference.":"Measure the pitch curve.");
+  add(s,12,"harmonic","Touch lightly directly above the 12th fret, pluck, then lift your finger.");
+  add(s,0,"drift","Recheck the open string without retuning.");
  }
- const references=range(5).map(s=>relative(data,s,s===3?4:5));
- if(references.every(x=>x!==null)){let sum=0;const offsets=references.map(v=>sum+=v);add("5th/4th-fret tuning simulation","Anchoring low E, predicted cumulative A/D/G/B/high-E tuning errors: "+offsets.map(x=>signed(x)+"¢").join(" / ")+". These are estimated relative offsets, not necessarily your current tuning.")}
- if(allOpen){const chords={E:[0,2,2,1,0,0],A:[null,0,2,2,2,0],D:[null,null,0,2,3,2],G:[3,2,0,0,0,3],C:[null,3,2,0,1,0]};const scores=[];for(const [name,frets] of Object.entries(chords)){const a=frets.flatMap((f,s)=>f===null?[]:[reading(data,s,f)]);if(a.every(x=>x!==null))scores.push(name+": "+(Math.max(...a)-Math.min(...a)).toFixed(1)+"¢")}if(scores.length)add("Open chord error spread",scores.join(" · ")+". Spread compares each chord tone against equal temperament; it does not measure natural interval beating.")}
- if(!lines.length)add("Collect more measurements","Start with the open strings and baseline frets. No conclusion until enough measurements are available.");
- const root=$("report");root.replaceChildren();for(const [title,body] of lines){const p=document.createElement("p"),b=document.createElement("strong");b.textContent=title+" — ";p.append(b,body);root.append(p)}const p=document.createElement("p");p.textContent="These are screening clues, not proof of a specific mechanical fault. Recheck open pitches if the guitar drifts.";root.append(p)
+ return jobs;
 }
-function display(v,msg){$("pitch").textContent=v===null?"—":signed(v)+"¢";$("needle").hidden=v===null;if(v!==null)$("needle").style.left=Math.min(100,Math.max(0,50+v))+"%";$("status").textContent=msg}
-function stop(){clearInterval(timer);timer=null;stream?.getTracks().forEach(t=>t.stop());stream=null;ctx?.close().catch(()=>{});ctx=null;frames=[];stable=null;requireRelease=false;lastHz=null;$("mic").textContent="Start microphone";$("capture").disabled=true;display(null,"Microphone off.")}
-async function start(){if(starting)return;if(stream){stop();return}starting=true;$("mic").disabled=true;try{
- if(!navigator.mediaDevices?.getUserMedia)throw Error("Microphone requires a supported HTTPS browser");
- const {PitchDetector}=await import("https://cdn.jsdelivr.net/npm/pitchy@4.1.0/+esm");
- const Audio=window.AudioContext||window.webkitAudioContext;ctx=new Audio();await ctx.resume();
- stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
- const source=ctx.createMediaStreamSource(stream),analyser=ctx.createAnalyser();analyser.fftSize=8192;source.connect(analyser);
- const buf=new Float32Array(analyser.fftSize), detector=PitchDetector.forFloat32Array(buf.length);
- $("mic").textContent="Stop microphone";timer=setInterval(()=>{
- if(!target){display(null,"Scan complete. Select a fret to continue.");return}
- analyser.getFloatTimeDomainData(buf);const rms=Math.sqrt(buf.reduce((a,b)=>a+b*b,0)/buf.length);
- const [frequency,clarity]=rms>.002?detector.findPitch(buf,ctx.sampleRate):[0,0], valid=frequency>0&&clarity>=.9;
- if(!valid){frames=[];stable=null;$("capture").disabled=true;if(rms<.003)requireRelease=false;display(null,"Pluck the indicated note");return}
- const [s,f]=target,expected=hz(midi[s]+f),v=cents(frequency,expected);
- if(lastHz!==null&&Math.abs(cents(frequency,lastHz))>65)requireRelease=false;
- lastHz=frequency;
- if(Math.abs(v)>80){frames=[];stable=null;$("capture").disabled=true;display(v,"Wrong note / octave — expected "+note(midi[s]+f));return}
- if(performance.now()-lastChange<500||requireRelease){frames=[];stable=null;$("capture").disabled=true;display(v,"Mute, then pluck the next note");return}
- frames.push(v);if(frames.length>7)frames.shift();stable=frames.length>=5&&Math.max(...frames)-Math.min(...frames)<=4?median(frames):null;
- $("capture").disabled=stable===null;display(stable??v,stable===null?"Waiting for stable pitch…":"Stable · "+Math.round(clarity*100)+"% clarity");
- if(stable!==null&&$("auto").checked)capture()
- },90)
- }catch(e){stop();display(null,"Could not start: "+e.message)}finally{starting=false;$("mic").disabled=false}}
-$("mic").onclick=start;$("capture").onclick=capture;$("skip").onclick=()=>{if(target){skipped.add(key(...target));save();next()}};$("clear").onclick=()=>{if(target){delete data[key(...target)];skipped.delete(key(...target));save();select(...target,"Cleared; measure again")}};
-$("mode").onchange=$("max").onchange=()=>{save();next()};$("view").onchange=render;$("reset").onclick=()=>{if(confirm("Clear all measurements?")){data={};skipped.clear();save();next()}};
-$("csv").onclick=()=>{const rows=["string,fret,note,absolute_cents,relative_cents,captures,spread_cents"];for(let s=0;s<6;s++)for(let f=0;f<=max();f++){const a=data[key(s,f)];if(a?.length)rows.push([strings[s],f,note(midi[s]+f),reading(data,s,f).toFixed(2),relative(data,s,f)?.toFixed(2)??"",a.length,(Math.max(...a)-Math.min(...a)).toFixed(2)].join(","))}const u=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"})),a=document.createElement("a");a.href=u;a.download="fretcheck.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target===document.body&&stable!==null){e.preventDefault();capture()}});window.addEventListener("pagehide",stop);next();
+function hypotheses(state){
+ const result=[], add=(s,type,score,body,action)=>result.push({s,type,score,body,action});
+ for(let s=0;s<6;s++){
+  const r=f=>delta(state,s,f), low=[1,2,3].map(r), d=drift(state,s), o=octave(state,s), p=pressure(state,s,1), p12=pressure(state,s,12), cap=capoEffect(state,s,3);
+  const unstable=has(d)&&Math.abs(d)>=6;
+  if(unstable)add(s,"Tuning drift",100,"Open pitch changed "+fmt(d)+" during the string scan. Mechanical attribution is unreliable.","Check tuning stability, fresh strings and nut binding; repeat the scan.");
+  const repeats=range(state.max+1).filter(f=>values(state,s,f).length>1&&spread(values(state,s,f))>=6);
+  if(repeats.length)add(s,"Poor repeatability",85,"Independent plucks differ by ≥6¢ at frets "+repeats.join(", ")+".","Compare pressure, plucking force and string condition; repeat in a quiet room.");
+  if(unstable)continue;
+  if(low.every(Number.isFinite)&&low[0]>=6&&median(low)>=5&&low[0]-low[2]>=2){
+   const supported=has(p)&&p<4, capDrop=has(cap)&&cap<=-4, physical=state.answers["nut:"+s];
+   const score=45+(supported?12:0)+(capDrop?12:0)+(physical==="large"?20:0)-(has(p)&&p>=5?18:0)-(physical==="tiny"?10:0);
+   add(s,"Nut / low-fret geometry",score,"Frets 1–3: "+low.map(fmt).join(", ")+". "+(has(p)?"Normal − light at fret 1: "+fmt(p)+". ":"")+(has(cap)?"Capo changes the 1→3 interval by "+fmt(cap)+". ":"")+(physical==="large"?"Visible clearance at fret 1 when holding fret 3.":""),"Check nut-slot clearance with the third-fret test. Do not file based on pitch alone.");
+  }
+  if(has(p)&&p>=5||has(p12)&&p12>=5)add(s,"Pressure-sensitive pitch",75,"Normal minus minimum clean pressure: "+[p,p12].map(fmt).join(" / ")+" at frets 1 / 12.","Use minimum clean fretting pressure; inspect action and fret height if it still takes excessive force.");
+  if(has(o)&&Math.abs(o)>=6){const light=has(p12)?o-p12:null;add(s,"Octave compensation",has(light)&&Math.abs(light)>=6?80:45,"Fretted − harmonic: "+fmt(o)+(has(light)?"; light-pressure estimate "+fmt(light):"")+".","After relief, action and nut checks, "+(o>0?"lengthen":"shorten")+" an adjustable saddle if the error persists. Fixed saddles need a technician.");}
+  if(has(r(3),r(7),r(12))&&r(7)>Math.max(r(3),r(12))+6)add(s,"Mid-neck action / relief",55,"Fret 7 is sharper than both frets 3 and 12.","Measure relief and string action before changing the saddle.");
+  for(let f=2;f<state.max;f++){const a=r(f-1),b=r(f),c=r(f+1);if(has(a,b,c)&&Math.abs(b-(a+c)/2)>=8){const confirmed=values(state,s,f).length>=2&&spread(values(state,s,f))<6;add(s,"Local fret anomaly",confirmed?65:32,"Fret "+f+" differs from its neighbors by "+fmt(b-(a+c)/2)+".","Check fret crown, wear, buzzing and string damage; confirm with a new pluck.");}}
+ }
+ return result.sort((a,b)=>b.score-a.score);
+}
+function followups(state){
+ const jobs=[], add=(s,f,k,why,min=1,p=0)=>jobs.push(task(s,f,k,why,"Investigate",min,p));
+ for(let s=0;s<6;s++){
+  if(has(drift(state,s))&&Math.abs(drift(state,s))>=6)continue;
+  const r=f=>delta(state,s,f), o=octave(state,s);
+  for(let f=1;f<=state.max;f++){
+   const v=r(f), a=values(state,s,f);
+   if(a.length&&has(v)&&Math.abs(v)>=7)add(s,f,"normal","Verify the abnormal reading with an independent pluck.",2,90);
+   if(a.length>=2&&spread(a)>=6)add(s,f,"normal","Resolve disagreement between independent plucks.",3,100);
+   if(!a.length){
+    const left=r(f-1),right=f<state.max?r(f+1):null;
+    const cross=range(6).filter(i=>i!==s).map(i=>delta(state,i,f)).filter(Number.isFinite);
+    const score=Math.max(0,...[left,right].filter(Number.isFinite).map(Math.abs),has(left,right)?Math.abs(left-right)*1.5:0,cross.length>=2?Math.abs(median(cross))*.75:0);
+    if(score>=7)add(s,f,"normal","Fill a gap near abnormal frets.",1,35+Math.min(20,score));
+   }
+  }
+  if(has(r(1))&&r(1)>=5){add(s,1,"light","Use only enough pressure for a clean note; keep finger placement identical.",2,85);if(state.capo==="yes"){add(s,1,"capo","Fit capo just behind fret 1, with minimum clean tension. Pluck the capoed open string.",1,25);add(s,3,"capo","Keep capo at fret 1; fret 3 normally.",1,24);}}
+  if(has(o)&&Math.abs(o)>=6){add(s,12,"harmonic","Repeat the harmonic to confirm octave reference.",2,86);add(s,12,"light","Fret 12 with the minimum pressure needed for a clean note.",2,84);}
+  if(has(r(7))&&r(7)>=7)add(s,7,"light","Check whether lighter pressure reduces mid-neck sharpening.",1,70);
+ }
+ return jobs.sort((a,b)=>b.priority-a.priority);
+}
+function nextTask(state){
+ const pending=t=>!state.skipped.includes(t.key)&&values(state,t.s,t.f,t.k).length<t.min;
+ const base=baseline(state).find(pending);if(base)return base;
+ const follow=followups(state).find(pending);if(follow)return follow;
+ if(state.mode==="full")for(let s=0;s<6;s++)for(let f=1;f<=state.max;f++){const t=task(s,f,"normal","Complete the remaining fretboard.","Full map");if(pending(t))return t}
+ return null;
+}
+function chordScores(state){
+ const offsets=[0];for(let s=0;s<5;s++){const v=delta(state,s,s===3?4:5);offsets.push(has(v,offsets[s])?offsets[s]+v:null)}
+ return Object.entries(chords).map(([name,frets])=>{
+ const tones=frets.flatMap((f,s)=>f===null?[]:[{s,f,actual:read(state,s,f),independent:delta(state,s,f),relative:delta(state,s,f)}]);
+ const calc=key=>tones.every(t=>has(t[key]))?spread(tones.map(t=>t[key])):null;
+ const chain=tones.every(t=>has(t.relative,offsets[t.s]))?spread(tones.map(t=>t.relative+offsets[t.s])):null;
+ return {name,actual:calc("actual"),independent:calc("independent"),chain};
+ }).sort((a,b)=>(b.actual??-1)-(a.actual??-1));
+}
+function newState(){return {data:{},skipped:[],answers:{},max:12,mode:"adaptive",capo:"no",instrument:"unknown",strings:"unknown",ref:440,history:[]}}
+
+const $=x=>document.getElementById(x), storage="fretcheck-v2";let state=newState(), current=null, tab="scan", ready=null, audio=null, starting=false, lastDisplay=null;
+try{const saved=JSON.parse(localStorage.getItem(storage)||"null");if(saved)state={...state,...saved}}catch{}
+const oldData=()=>{try{return JSON.parse(localStorage.getItem("fretcheck-v1")||"null")}catch{return null}};
+function persist(){try{localStorage.setItem(storage,JSON.stringify(state))}catch{}}
+function navigate(name){tab=name;for(const b of document.querySelectorAll("nav button")){b.setAttribute("aria-selected",String(b.dataset.tab===name));$(b.dataset.tab).hidden=b.dataset.tab!==name}if(name==="results")renderResults();if(name==="map")renderMap()}
+function pick(t){current=t;ready=null;audio?.arm();$("capture").disabled=true;renderScan()}
+function advance(){pick(nextTask(state));if(tab==="results")renderResults();if(tab==="map")renderMap()}
+function label(t){return t.k==="harmonic"?"12th-fret harmonic":t.k==="capo"?(t.f===1?"Capo 1 · open":"Capo 1 · fret "+t.f):t.k==="light"?"Fret "+t.f+" · light":t.f===0?"Open string":"Fret "+t.f}
+function renderScan(){
+ const total=baseline(state).reduce((sum,t)=>sum+t.min,0), complete=baseline(state).reduce((sum,t)=>sum+Math.min(t.min,values(state,t.s,t.f,t.k).length),0);
+ const count=Object.values(state.data).reduce((sum,a)=>sum+a.length,0);
+ $("phase").textContent=current?.phase||"Complete";$("count").textContent=count+" captures";$("progress").value=complete/total;
+ $("target").textContent=current?names[current.s]+" · "+label(current):"Scan complete";
+ $("instruction").textContent=current?current.why:"Inspect the diagnosis, or expand the fret map.";
+ $("expected").textContent=current?"Expected "+note(tuning[current.s]+current.f)+" · "+hz(tuning[current.s]+current.f,state.ref).toFixed(2)+" Hz"+(current.min>1?" · Pluck "+(Math.min(values(state,current.s,current.f,current.k).length,current.min-1)+1)+"/"+current.min:""):"";
+ $("done").hidden=!!current;$("skip").disabled=!current;$("undo").disabled=!state.history.length;$("ref").disabled=!!count;$("pitch").textContent="—";$("needle").hidden=true;
+ $("status").textContent=audio?"Mute, then pluck the indicated note.":"Enable the microphone to begin.";
+}
+function accept(){if(!ready||!current)return;const key=current.key;const sample={...ready,time:Date.now()};(state.data[key]??=[]).push(sample);state.skipped=state.skipped.filter(k=>k!==key);state.history.push({key,sample});persist();advance()}
+function skip(){if(!current)return;state.skipped=[...new Set([...state.skipped,current.key])];persist();advance()}
+function undo(){const h=state.history.pop();if(!h)return;const a=state.data[h.key];if(a?.length)a.pop();if(a&&!a.length)delete state.data[h.key];state.skipped=state.skipped.filter(k=>k!==h.key);persist();advance()}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function renderMap(){
+ const root=$("grid"),absolute=$("view").value==="absolute";root.replaceChildren();const head=root.insertRow();for(const x of ["String",...range(state.max+1)])head.append(el("th",x));
+ for(let s=5;s>=0;s--){const row=root.insertRow();row.append(el("th",names[s]));for(let f=0;f<=state.max;f++){const v=absolute||!f?read(state,s,f):delta(state,s,f),a=values(state,s,f),button=el("button",v===null?"—":fmt(v).replace("¢",""),v===null?"":Math.abs(v)<=5?"ok":v<0?"flat":"sharp");button.title=a.length+" captures; spread "+fmt(spread(a));button.setAttribute("aria-label",names[s]+" fret "+f+" "+fmt(v));button.onclick=()=>{state.skipped=state.skipped.filter(k=>k!==id(s,f));persist();pick(task(s,f,"normal","Manual recheck. Mute before a new pluck.","Manual",a.length+1));navigate("scan")};if(current?.key===id(s,f))button.classList.add("sel");row.insertCell().append(button)}}
+}
+function renderResults(){
+ const root=$("findings"), findings=hypotheses(state), measured=range(6).reduce((n,s)=>n+range(state.max+1).filter(f=>values(state,s,f).length).length,0);
+ $("coverage").textContent=measured+" / "+(6*(state.max+1))+" normal positions measured · "+baseline(state).filter(t=>values(state,t.s,t.f,t.k).length>=t.min).length+" / "+baseline(state).length+" baseline tests complete.";
+ root.replaceChildren();
+ if(state.strings==="old")root.append(el("p","Old or worn strings can confound all mechanical conclusions. Replace with your usual gauge and repeat before making adjustments.","muted"));
+ if(!findings.length)root.append(el("p",measured<30?"Not enough evidence yet. Continue the guided scan.":"No large pattern detected in measured positions. This does not exclude unmeasured frets or natural interval beating."));
+ for(const h of findings){const block=el("div",undefined,"report-item");block.append(el("small",names[h.s]+" · "+(h.score>=75?"stronger clue":h.score>=50?"moderate clue":"tentative clue")),el("h3",h.type),el("p",h.body),el("p",h.action,"muted"));root.append(block)}
+ const qs=$("questions");qs.replaceChildren();
+ function question(key,title,body,options){const wrap=el("div",undefined,"question"),select=el("select");for(const [v,t] of options){const option=el("option",t);option.value=v;select.append(option)}select.value=state.answers[key]||"unknown";select.setAttribute("aria-label",title);select.onchange=()=>{state.answers[key]=select.value;persist();renderResults()};wrap.append(el("h3",title),el("p",body,"muted"),select);qs.append(wrap)}
+ for(const s of [...new Set(findings.filter(h=>h.type==="Nut / low-fret geometry").map(h=>h.s))])question("nut:"+s,names[s]+" · Nut clearance","Hold fret 3 and gently tap the string above fret 1. Compare the tiny gap with the other strings.",[["unknown","Not checked"],["tiny","Tiny clearance"],["large","Noticeably large gap"],["none","No clearance"]]);
+ question("relief","Neck relief","Hold the low E at fret 1 and at the neck/body joint or last fret; look at the gap around fret 7–8.",[["unknown","Not checked"],["tiny","Small gap"],["large","Large gap"],["none","No gap / backbow suspected"]]);
+ question("action","Action at fret 12","Compare string height from fret crown to string underside with the maker's setup specifications.",[["unknown","Not measured"],["normal","Within specification"],["high","Higher than specification"],["low","Lower than specification"]]);
+ question("buzz","Fret behavior","Do any notes buzz, choke or decay unusually quickly?",[["unknown","Not checked"],["none","No obvious issues"],["local","Localized to particular frets"],["many","Across many frets"]]);
+ for(const [key,msg] of [["relief",state.answers.relief==="large"?"Large observed relief supports a mid-neck action investigation.":state.answers.relief==="none"?"No apparent relief may indicate a straight neck or backbow; check specifications.":""],["action",state.answers.action==="high"?"High measured action can contribute to sharpening under fretting.":""],["buzz",state.answers.buzz==="local"?"Localized buzz or choking supports inspecting fret level and wear.":""]])if(msg)qs.append(el("p",msg,"muted"));
+ const table=$("chords");table.replaceChildren();const head=table.insertRow();for(const x of ["Chord","As played","Open tuned","5th-fret tuned"])head.append(el("th",x));
+ for(const c of chordScores(state)){const row=table.insertRow();for(const x of [c.name,...[c.actual,c.independent,c.chain].map(v=>v===null?"—":v.toFixed(1)+"¢")])row.insertCell().textContent=x}
+ let total=0, offsets=[fmt(0)];for(let s=0;s<5;s++){const v=delta(state,s,s===3?4:5);total=has(total,v)?total+v:null;offsets.push(fmt(total))}
+ $("chain").textContent=names.map((n,s)=>n+" "+offsets[s]).join(" · ")+" (predicted offsets anchored to low E). The model assumes pitch curves stay approximately unchanged when tuning is adjusted.";
+}
+class Listener{
+ constructor(ctx,stream,detector,analyser){Object.assign(this,{ctx,stream,detector,analyser});this.buf=new Float32Array(analyser.fftSize);this.arm(true);this.timer=setInterval(()=>this.tick(),75)}
+ arm(initial=false){this.frames=[];this.wait= !initial;this.release=initial;this.peak=initial?0:(this.peak||0);this.start=0}
+ tick(){
+  if(!current||tab!=="scan"){ready=null;$("capture").disabled=true;return}
+  this.analyser.getFloatTimeDomainData(this.buf);let energy=0;for(const v of this.buf)energy+=v*v;const rms=Math.sqrt(energy/this.buf.length),now=performance.now(), floor=.0012;
+  const [f,clarity]=rms>floor?this.detector.findPitch(this.buf,this.ctx.sampleRate):[0,0];
+  const valid=f>0&&clarity>=.87,v=valid?cents(f,hz(tuning[current.s]+current.f,state.ref)):null, correct=valid&&Math.abs(v)<=90;
+  const quiet=rms<Math.max(floor,this.peak*.065);
+  if(quiet){this.wait=false;this.release=true;this.frames=[];this.peak=0;this.start=0}
+  if(valid&&!correct){this.wait=false;this.frames=[];this.release=true;this.start=0;this.peak=0}
+  if(correct&&!this.wait&&this.release&&!quiet){this.release=false;this.start=now;this.frames=[];this.peak=rms}
+  if(correct&&!this.wait&&!this.release){this.peak=Math.max(this.peak,rms);if(now-this.start>=200){this.frames.push({c:v,clarity,rms});if(this.frames.length>7)this.frames.shift()}}
+  if(!correct||quiet)this.frames=[];
+  const readings=this.frames.map(x=>x.c), width=spread(readings);
+  ready=correct&&readings.length>=5&&width<=4?{c:median(readings),spread:width,clarity:median(this.frames.map(x=>x.clarity)),rms:median(this.frames.map(x=>x.rms))}:null;
+  $("capture").disabled=!ready;
+  $("pitch").textContent=fmt(ready?.c??v);$("needle").hidden=v===null;if(v!==null)$("needle").style.left=Math.min(100,Math.max(0,50+(ready?.c??v)))+"%";
+  $("status").textContent=ready?"Stable · "+Math.round(ready.clarity*100)+"% clarity":!valid?"Pluck "+names[current.s]+"; keep other strings muted.":!correct?"Wrong note · expected "+note(tuning[current.s]+current.f):"Let the note settle…";
+  if(ready&&$("auto").checked)accept();
+ }
+ close(){clearInterval(this.timer);this.stream.getTracks().forEach(t=>t.stop());this.ctx.close().catch(()=>{})}
+}
+function stop(){audio?.close();audio=null;ready=null;$("mic").textContent="Enable mic";$("capture").disabled=true;$("status").textContent="Microphone off."}
+async function start(){
+ if(starting)return;if(audio){stop();return}starting=true;$("mic").disabled=true;let ctx,stream;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error("Use a browser with HTTPS microphone support.");
+  const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();await ctx.resume();
+  const {PitchDetector}=await import("https://cdn.jsdelivr.net/npm/pitchy@4.1.0/+esm");
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const src=ctx.createMediaStreamSource(stream),analyser=ctx.createAnalyser();analyser.fftSize=8192;src.connect(analyser);
+  audio=new Listener(ctx,stream,PitchDetector.forFloat32Array(analyser.fftSize),analyser);$("mic").textContent="Stop mic";$("status").textContent="Pluck the indicated note.";
+ }catch(e){stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});$("status").textContent="Microphone unavailable: "+e.message}finally{starting=false;$("mic").disabled=false}
+}
+function download(name,type,content){const url=URL.createObjectURL(new Blob([content],{type})),a=el("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function sync(){for(const k of ["mode","max","capo","instrument","strings","ref"])$(k).value=state[k];$("importOld").hidden=!oldData()||!!Object.keys(state.data).length}
+for(const k of ["mode","max","capo","instrument","strings","ref"])$(k).onchange=()=>{const v=["max","ref"].includes(k)?Number($(k).value):$(k).value;if(k==="ref"&&(!Number.isFinite(v)||v<415||v>466)){sync();return}state[k]=v;persist();advance()};
+for(const b of document.querySelectorAll("nav button"))b.onclick=()=>navigate(b.dataset.tab);
+$("mic").onclick=start;$("capture").onclick=accept;$("skip").onclick=skip;$("undo").onclick=undo;$("rearm").onclick=()=>{audio?.arm(true);ready=null;$("capture").disabled=true};$("showResults").onclick=()=>navigate("results");$("full").onclick=()=>{state.mode="full";sync();persist();advance()};$("view").onchange=renderMap;
+$("reset").onclick=()=>{if(confirm("Start a new scan? Export current results first if you want to keep them.")){const {mode,max,capo,instrument,strings,ref}=state;state={...newState(),mode,max,capo,instrument,strings,ref};sync();persist();advance();navigate("scan")}};
+$("importOld").onclick=()=>{const old=oldData();if(!old||!confirm("Import legacy normal notes? They lack quality and drift metadata. For diagnosis, a fresh scan is preferable."))return;for(const [k,a] of Object.entries(old.data||{}))if(/^[0-5]:([0-9]|1[0-9]|2[0-4])$/.test(k)&&Array.isArray(a))state.data[k+":normal"]=a.filter(Number.isFinite).map(c=>({c,legacy:true}));sync();persist();advance();navigate("scan")};
+$("export").onclick=()=>{const rows=["string,fret,test,attempt,cents,frame_spread,clarity,rms,time"];for(const [k,a] of Object.entries(state.data)){const [s,f,test]=k.split(":");a.forEach((x,i)=>rows.push([names[s],f,test,i+1,x.c,x.spread??"",x.clarity??"",x.rms??"",x.time?new Date(x.time).toISOString():""].join(",")))}download("fretcheck.csv","text/csv",rows.join("\n"))};$("json").onclick=()=>download("fretcheck.json","application/json",JSON.stringify(state,null,2));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});window.addEventListener("pagehide",stop);
+sync();advance();
 </script></body></html>
