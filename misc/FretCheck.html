@@ -11,12 +11,12 @@
 <div class="line" style="border:0"><div class="target" id="target"></div><p id="instruction"></p><small id="expected"></small></div>
 <div class="readout"><strong id="pitch">—</strong><div class="meter"><i class="needle" id="needle" hidden></i></div><div class="row between muted"><span>−50¢</span><span>0</span><span>+50¢</span></div></div>
 <p id="status" class="status muted" role="status">Enable the microphone to begin.</p>
-<div class="action"><button id="capture" class="primary" disabled>Capture &amp; continue</button><button id="skip">Skip</button></div>
+<div class="row between"><button id="tone">Play target tone</button><small id="toneInfo"></small></div><div class="action"><button id="capture" class="primary" disabled>Capture &amp; continue</button><button id="skip">Skip</button></div>
 <div class="row between"><label class="muted"><input id="auto" type="checkbox" checked> Auto capture</label><button class="link" id="undo">Undo last</button><button class="link" id="rearm">Re-arm after muting</button></div>
 <div class="line"><small>Start with your current tuning. Play one string at a time, mute between plucks, and don't retune until the scan is complete.</small></div>
 <div id="done" hidden class="line"><button class="primary" id="showResults">See diagnosis</button> <button id="full">Scan every fret</button></div>
 </div>
-<div id="results" hidden><h2>Findings</h2><p id="coverage" class="muted"></p><div id="findings"></div><h2 class="line">Physical checks</h2><p class="muted">Optional checks distinguish similar acoustic signatures. No adjustments required.</p><div id="questions"></div><h2 class="line">Validation tests</h2><p class="muted">Tap any completed test to collect another independent reading.</p><div class="scroll"><table id="validation"></table></div><h2 class="line">Open chords</h2><p class="muted">Pitch-error spread in cents (lower is better). Simulated tuning removes open-string offsets; it does not correct mechanical errors or equal-tempered interval beating.</p><div class="scroll"><table id="chords"></table></div><h2 class="line">Fifth-fret tuning</h2><p id="chain"></p><div class="line row"><button id="export">Export CSV</button><button id="json">Export JSON</button></div></div>
+<div id="results" hidden><h2>Findings</h2><p id="coverage" class="muted"></p><div id="findings"></div><h2 class="line">Physical checks</h2><p class="muted">Optional checks distinguish similar acoustic signatures. No adjustments required.</p><div id="questions"></div><h2 class="line">Validation tests</h2><p class="muted">Tap any completed test to collect another independent reading.</p><div class="scroll"><table id="validation"></table></div><h2 class="line">Contradictions &amp; pitch curves</h2><div id="curves"></div><h2 class="line">Controlled tension test</h2><div id="experiment"></div><h2 class="line">Open chords</h2><p class="muted">Pitch-error spread in cents (lower is better). Simulated tuning removes open-string offsets; it does not correct mechanical errors or equal-tempered interval beating.</p><div class="scroll"><table id="chords"></table></div><h2 class="line">Interval analysis</h2><div class="row"><select id="chordChoice" aria-label="Chord"><option>E</option><option>Em</option><option>A</option><option>Am</option><option>D</option><option>Dm</option><option>G</option><option>C</option></select><button id="listenET">12-TET</button><button id="listenJust">Pure</button><button id="listenActual">Measured</button></div><p class="muted">Synthetic comparison of the chord voicing; not a recording. Pure tuning uses root-relative major/minor thirds and fifths. Pairwise beat estimates assume harmonic partials.</p><div class="scroll"><table id="intervals"></table></div><h2 class="line">Tuning optimizer</h2><div class="row"><select id="goal" aria-label="Optimization objective"><option value="frets">Fret accuracy (12-TET)</option><option value="chords">Open-chord consonance + frets</option></select></div><div id="optimizer"></div><h2 class="line">Fifth-fret tuning</h2><p id="chain"></p><div class="line row"><button id="export">Export CSV</button><button id="json">Export JSON</button></div></div>
 <div id="map" hidden><div class="row between"><h2 style="margin:0">Fret map</h2><select id="view"><option value="relative">Relative</option><option value="absolute">Absolute</option></select></div><p class="muted">Tap a fret to measure it again. Open cells show absolute tuning; relative values subtract that string's open baseline.</p><div class="scroll"><table id="grid"></table></div><p class="muted">Blue = flat, orange = sharp, pale green = within ±5¢. Unmeasured frets are not interpolated.</p></div>
 <div id="settings" hidden><h2>Scan setup</h2><div class="settings-grid">
 <label><span class="label">Scan mode</span><select id="mode"><option value="adaptive">Adaptive</option><option value="full">Every fret</option></select></label>
@@ -26,7 +26,7 @@
 <label><span class="label">Capo available?</span><select id="capo"><option value="no">No</option><option value="yes">Yes</option></select></label>
 <label><span class="label">A4 reference (Hz)</span><input id="ref" type="number" min="415" max="466" step="1" style="width:100%"></label></div>
 <p class="muted">Standard tuning EADGBE. The reference frequency is locked after measurement begins.</p><div class="line row"><button id="reset">New scan</button><button id="importOld" hidden>Import previous version</button></div>
-<details><summary>How it works</summary><p>Baseline: two independent open plucks per string, low frets, fifth/fourth tuning references, mid-neck, fretted octave, harmonic and open-pitch recheck. Adaptive follow-ups use repeatability, local gradients, pressure and optional capo comparisons. Physical observations supplement pitch measurements.</p><p>Scores rank screening clues, not probabilities. Thresholds are practical heuristics and not calibrated against a repair dataset. The capo comparison is confounded by capo pressure and geometry; the third-fret clearance check is more direct. A microphone cannot measure neck relief or nut slot height. Audio stays on your device; Pitchy loads from jsDelivr.</p><p><a href="https://doi.org/10.1121/10.0026483">Guitar intonation and compensation (JASA, 2024)</a> · <a href="https://www.fender.com/articles/maintenance/intonation-101">Fender intonation guide</a> · <a href="https://www.stewmac.com/video-and-ideas/online-resources/learn-about-guitar-nut-and-saddle-setup-and-repair/5-things-your-guitar-nut-must-get-right/">StewMac nut setup</a> · <a href="https://github.com/ianprime0509/pitchy">Pitchy</a></p></details></div>
+<details><summary>How it works</summary><p>Baseline: two independent open plucks per string, low frets, fifth/fourth tuning references, mid-neck, fretted octave, harmonic and open-pitch recheck. Adaptive follow-ups use repeatability, local gradients, pressure and optional capo comparisons. Physical observations supplement pitch measurements.</p><p>Scores rank screening clues, not probabilities. Thresholds are practical heuristics and not calibrated against a repair dataset. The capo comparison is confounded by capo pressure and geometry; the third-fret clearance check is more direct. A microphone cannot measure neck relief or nut slot height. The pitch-curve fit uses an empirical fretted offset plus a term proportional to 2^(fret/12) − 1, robustly weighted; it does not identify actual nut or saddle displacement. Tuning optimization minimizes weighted squared error, with ±15¢ bounds; it is a prediction, not an observed improvement. Controlled detuning is a small within-string experiment, not a direct measurement of tension. Audio stays on your device; Pitchy loads from jsDelivr.</p><p><a href="https://doi.org/10.1121/10.0026483">Guitar intonation and compensation (JASA, 2024)</a> · <a href="https://www.fender.com/articles/maintenance/intonation-101">Fender intonation guide</a> · <a href="https://www.stewmac.com/video-and-ideas/online-resources/learn-about-guitar-nut-and-saddle-setup-and-repair/5-things-your-guitar-nut-must-get-right/">StewMac nut setup</a> · <a href="https://github.com/ianprime0509/pitchy">Pitchy</a> · <a href="https://www.phys.unsw.edu.au/jw/musFAQ.html">UNSW musical acoustics and temperament</a></p></details></div>
 </main><script type="module">
 
 const tuning=[40,45,50,55,59,64], names=["Low E","A","D","G","B","High E"], notes=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
@@ -37,7 +37,7 @@ const has=(...v)=>v.every(Number.isFinite);
 function values(state,s,f,k="normal"){return (state.data[id(s,f,k)]||[]).map(x=>x.c)}
 function read(state,s,f,k="normal"){return median(values(state,s,f,k))}
 function delta(state,s,f,k="normal"){const a=read(state,s,f,k),b=read(state,s,0);return has(a,b)?a-b:null}
-function drift(state,s){const a=read(state,s,0),b=values(state,s,0,"drift").at(-1);return has(a,b)?b-a:null}
+function drift(state,s){const a=read(state,s,0),b=values(state,s,0,"drift");return has(a)&&b.length?b.reduce((worst,v)=>Math.abs(v-a)>Math.abs(worst-a)?v:worst,b[0])-a:null}
 function unstableOpen(state,s){const d=drift(state,s),a=values(state,s,0);return (has(d)&&Math.abs(d)>=6)||(a.length>=2&&spread(a)>=6)}
 function octave(state,s){const a=read(state,s,12),b=read(state,s,12,"harmonic");return has(a,b)?a-b:null}
 function pressure(state,s,f){const a=read(state,s,f),b=read(state,s,f,"light");return has(a,b)?a-b:null}
@@ -100,6 +100,7 @@ function followups(state){
 function nextTask(state){
  const pending=t=>!state.skipped.includes(t.key)&&values(state,t.s,t.f,t.k).length<t.min;
  const base=baseline(state).find(pending);if(base)return base;
+ const cross=contradictions(state).find(pending);if(cross)return cross;
  const follow=followups(state).find(pending);if(follow)return follow;
  if(state.mode==="full")for(let s=0;s<6;s++)for(let f=1;f<=state.max;f++){const t=task(s,f,"normal","Complete the remaining fretboard.","Full map");if(pending(t))return t}
  return null;
@@ -113,33 +114,125 @@ function chordScores(state){
  return {name,actual:calc("actual"),independent:calc("independent"),chain};
  }).sort((a,b)=>(b.actual??-1)-(a.actual??-1));
 }
-function newState(){return {data:{},skipped:[],answers:{},max:12,mode:"adaptive",capo:"no",instrument:"unknown",strings:"unknown",ref:440,history:[]}}
+
+const rms=a=>a.length?Math.sqrt(a.reduce((sum,x)=>sum+x*x,0)/a.length):null;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const robustNoise=a=>a.length>=2?1.4826*median(a.map(x=>Math.abs(x-median(a)))):null;
+function contradictions(st){
+ const jobs=[],add=(s,f,k,why,min,p)=>jobs.push(task(s,f,k,why,"Cross-check",min,p));
+ for(let i=0;i<6;i++){
+  const open=values(st,i,0), d=drift(st,i), h=delta(st,i,12,"harmonic");
+  if(open.length>=2&&spread(open)>=6)add(i,0,"normal","Initial open readings disagree. Mute and make another independent pluck.",5,110);
+  if(has(d)&&Math.abs(d)>=6)add(i,0,"drift","Open pitch moved during the scan. Recheck without adjusting the tuner.",3,120);
+  if(has(h)&&Math.abs(h)>=5)add(i,12,"harmonic","Harmonic and doubled open frequency disagree. Repeat the harmonic; avoid touching the string after plucking.",3,105);
+  for(let f=1;f<=st.max;f++){
+   const a=values(st,i,f), p=pressure(st,i,f);
+   if(a.length>=2&&spread(a)>=6)add(i,f,"normal","Conflicting captures at this fret. Repeat with consistent finger placement and force.",5,100);
+   if(has(p)&&p<=-5){add(i,f,"light","Light pressure unexpectedly reads sharper. Check finger placement and repeat.",3,115);add(i,f,"normal","Recheck normal pressure for the contradictory result.",3,114)}
+   if(f>1&&f<st.max){const l=delta(st,i,f-1),v=delta(st,i,f),r=delta(st,i,f+1);if(has(l,v,r)&&Math.abs(v-(l+r)/2)>=9){add(i,f,"normal","Isolated pitch jump; verify the center note.",3,95);add(i,f-1,"normal","Verify the lower neighbor of the pitch jump.",2,94);add(i,f+1,"normal","Verify the upper neighbor of the pitch jump.",2,93)}}
+  }
+  if(i<5){
+   const f=i===3?4:5,a=read(st,i,f),b=read(st,i+1,0),ca=read(st,i,f,"unison"),cb=read(st,i+1,0,"unison");
+   if(has(a,b)&&Math.abs(a-b)>=5){add(i,f,"unison","Recheck the fretted half of the same-pitch tuning pair.",2,92);add(i+1,0,"unison","Now measure the matching open string without changing tuning.",2,91)}
+   if(has(a,b,ca,cb)&&Math.abs((a-b)-(ca-cb))>=6){add(i,f,"unison","The two unison checks disagree. Repeat the fretted half.",3,108);add(i+1,0,"unison","Repeat its matching open note.",3,107)}
+  }
+ }
+ return jobs.sort((a,b)=>b.priority-a.priority);
+}
+function usable(st,i){return !unstableOpen(st,i)&&has(read(st,i,0))&&values(st,i,0).length>=2}
+function profile(st,i){
+ // First-order empirical fit to a constant fretted offset and a length-ratio term.
+ // The coefficients describe shape, not independent physical nut or saddle measurements.
+ const points=range(st.max+1).slice(1).flatMap(f=>{const y=delta(st,i,f),a=values(st,i,f);return has(y)&&!(a.length>1&&spread(a)>=6)?[{f,x:2**(f/12)-1,y}]:[]});
+ if(points.length<4||!usable(st,i))return null;
+ let a=0,b=0;
+ for(let iter=0;iter<4;iter++){
+  let sw=0,sx=0,sy=0,sxx=0,sxy=0;
+  for(const p of points){const w=iter?Math.min(1,4/Math.max(.01,Math.abs(p.y-a-b*p.x))):1;sw+=w;sx+=w*p.x;sy+=w*p.y;sxx+=w*p.x*p.x;sxy+=w*p.x*p.y}
+  const den=sw*sxx-sx*sx;if(Math.abs(den)<1e-9)return null;b=(sw*sxy-sx*sy)/den;a=(sy-b*sx)/sw;
+ }
+ const residuals=points.map(p=>({f:p.f,r:p.y-a-b*p.x})),worst=[...residuals].sort((x,y)=>Math.abs(y.r)-Math.abs(x.r))[0];
+ return {a,b,rms:rms(residuals.map(p=>p.r)),worst,n:points.length};
+}
+const ratios={0:[1,1],3:[6,5],4:[5,4],5:[4,3],7:[3,2],8:[8,5],9:[5,3]};
+function chordTones(st,name,kind="actual",offsets=[]){
+ return chords[name].flatMap((f,i)=>{if(f===null)return [];const n=tuning[i]+f,c=kind==="actual"?read(st,i,f):delta(st,i,f);return [{s:i,f,n,c:has(c)?c+(offsets[i]||0):null}]});
+}
+function intervals(tones){
+ const out=[];
+ for(let i=0;i<tones.length;i++)for(let j=i+1;j<tones.length;j++){
+  let a=tones[i],b=tones[j];if(a.n>b.n)[a,b]=[b,a];if(!has(a.c,b.c))continue;
+  const semis=b.n-a.n,pair=ratios[semis%12];if(!pair)continue;
+  const [num,den]=pair,oct=2**Math.floor(semis/12),ideal=1200*Math.log2(num*oct/den),et=b.c-a.c;
+  out.push({a,b,semis,et,just:100*semis+et-ideal,num:num*oct,den});
+ }
+ return out;
+}
+function optimize(st,goal){
+ if(!range(6).every(i=>usable(st,i)&&has(delta(st,i,1),delta(st,i,3),delta(st,i,12))))return null;
+ const terms=[], add=(i,j,v,w)=>terms.push({i,j,v,w});
+ for(let i=0;i<6;i++)for(let f=0;f<=st.max;f++){const v=delta(st,i,f),a=values(st,i,f);if(has(v)&&!(a.length>1&&spread(a)>=6))add(i,-1,v,f<=3?1.5:1)}
+ if(goal==="chords")for(const name of Object.keys(chords)){
+  const tones=chordTones(st,name,"relative");if(tones.some(t=>!has(t.c)))continue;
+  for(const p of intervals(tones))add(p.b.s,p.a.s,p.just,p.semis%12===0?2.5:1);
+ }
+ const score=x=>Math.sqrt(terms.reduce((sum,t)=>sum+t.w*(t.v+x[t.i]-(t.j<0?0:x[t.j]))**2,0)/terms.reduce((sum,t)=>sum+t.w,0));
+ const x=range(6).map(()=>0);
+ for(let iter=0;iter<60;iter++)for(let i=0;i<6;i++){
+  let sum=0,w=0;for(const t of terms){if(t.i===i){sum+=t.w*((t.j<0?0:x[t.j])-t.v);w+=t.w}else if(t.j===i){sum+=t.w*(t.v+x[t.i]);w+=t.w}}if(w)x[i]=clamp(sum/w,-15,15);
+ }
+ return {x,base:score(range(6).map(()=>0)),after:score(x),count:terms.length};
+}
+function experimentCandidate(st){
+ return range(6).filter(i=>usable(st,i)&&has(delta(st,i,1),delta(st,i,i===3?4:5),delta(st,i,12))&&Math.abs(read(st,i,0))<45)
+ .sort((a,b)=>Math.max(...[1,3,12].map(f=>Math.abs(delta(st,b,f)??0)))-Math.max(...[1,3,12].map(f=>Math.abs(delta(st,a,f)??0))))[0]??null;
+}
+function experimentTasks(st){
+ const e=st.experiment;if(!e?.active)return [];
+ const i=e.s, f=i===3?4:5, down=e.original-20;
+ const make=(f,k,why,min=1,target=null)=>({...task(i,f,k,why,"Tension experiment",min),target});
+ if(e.aborted)return [make(0,"exp-restore","Restore the original measured pitch before leaving the experiment.",2,e.original)];
+ return [
+ make(0,"exp-open","Lower this string only to the new target. Match the tone, stop playback, then pluck. Other strings stay unchanged.",2,down),
+ ...[1,f,12].map(n=>make(n,"exp-fret","Keep the lowered tuning. Fret normally; do not adjust the tuning peg.",2)),
+ make(0,"exp-check","Check that the lowered open pitch has remained stable.",1,down),
+ make(0,"exp-restore","Restore this string to its original measured pitch, not necessarily zero cents.",2,e.original)
+ ];
+}
+function expResult(st){
+ const e=st.experiment;if(!e)return null;const i=e.s,a=read(st,i,0,"exp-open"),b=read(st,i,0,"exp-check"),restore=read(st,i,0,"exp-restore");
+ if(!has(a,b,restore)||Math.abs(b-a)>4||Math.abs(restore-e.original)>3||Math.abs(a-(e.original-20))>3)return null;
+ const results=[1,i===3?4:5,12].map(f=>{const v=read(st,i,f,"exp-fret"),orig=delta(st,i,f);return {f,d:has(v,orig)?v-a-orig:null}});
+ return results.every(x=>has(x.d))?results:null;
+}
+
+function newState(){return {data:{},skipped:[],answers:{},max:12,mode:"adaptive",capo:"no",instrument:"unknown",strings:"unknown",ref:440,history:[],experiment:null}}
 
 const $=x=>document.getElementById(x), storage="fretcheck-v2";let state=newState(), current=null, tab="scan", ready=null, audio=null, starting=false, lastDisplay=null;
 try{const saved=JSON.parse(localStorage.getItem(storage)||"null");if(saved)state={...state,...saved}}catch{}
 const oldData=()=>{try{return JSON.parse(localStorage.getItem("fretcheck-v1")||"null")}catch{return null}};
 function persist(){try{localStorage.setItem(storage,JSON.stringify(state))}catch{}}
-function navigate(name){tab=name;for(const b of document.querySelectorAll("nav button")){b.setAttribute("aria-selected",String(b.dataset.tab===name));$(b.dataset.tab).hidden=b.dataset.tab!==name}if(name==="results")renderResults();if(name==="map")renderMap()}
-function pick(t){current=t;ready=null;audio?.arm();$("capture").disabled=true;renderScan()}
-function advance(){pick(nextTask(state));if(tab==="results")renderResults();if(tab==="map")renderMap()}
-function label(t){return t.k==="harmonic"?"12th-fret harmonic":t.k==="capo"?(t.f===1?"Capo 1 · open":"Capo 1 · fret "+t.f):t.k==="light"?"Fret "+t.f+" · light":t.f===0?"Open string":"Fret "+t.f}
+function navigate(name){if(tonePlaying)stopTone();tab=name;for(const b of document.querySelectorAll("nav button")){b.setAttribute("aria-selected",String(b.dataset.tab===name));$(b.dataset.tab).hidden=b.dataset.tab!==name}if(name==="results")renderResults();if(name==="map")renderMap()}
+function pick(t){if(tonePlaying)stopTone();current=t;ready=null;audio?.arm();$("capture").disabled=true;renderScan()}
+function advance(){if(state.experiment?.active){const pending=experimentTasks(state).find(t=>values(state,t.s,t.f,t.k).length<t.min);if(pending)pick(pending);else{state.experiment.active=false;persist();pick(nextTask(state));navigate("results")}}else pick(nextTask(state));if(tab==="results")renderResults();if(tab==="map")renderMap()}
+function label(t){if(t.k.startsWith("exp-"))return t.f?"Fret "+t.f+" · lowered tension":t.k==="exp-restore"?"Restore original tuning":t.k==="exp-check"?"Verify lowered tuning":"Tune down 20¢";if(t.k==="unison")return t.f?"Fret "+t.f+" · tuning pair":"Open · tuning pair";return t.k==="harmonic"?"12th-fret harmonic":t.k==="capo"?(t.f===1?"Capo 1 · open":"Capo 1 · fret "+t.f):t.k==="light"?"Fret "+t.f+" · light":t.f===0?"Open string":"Fret "+t.f}
 function renderScan(){
  const total=baseline(state).reduce((sum,t)=>sum+t.min,0), complete=baseline(state).reduce((sum,t)=>sum+Math.min(t.min,values(state,t.s,t.f,t.k).length),0);
  const count=Object.values(state.data).reduce((sum,a)=>sum+a.length,0);
  $("phase").textContent=current?.phase||"Complete";$("count").textContent=count+" captures";$("progress").value=complete/total;
  $("target").textContent=current?names[current.s]+" · "+label(current):"Scan complete";
  $("instruction").textContent=current?(current.k!=="capo"&&state.capo==="yes"?"No capo. ":"")+current.why:"Inspect the diagnosis, or expand the fret map.";
- $("expected").textContent=current?"Expected "+note(tuning[current.s]+current.f)+" · "+hz(tuning[current.s]+current.f,state.ref).toFixed(2)+" Hz"+(current.min>1?" · Pluck "+(Math.min(values(state,current.s,current.f,current.k).length,current.min-1)+1)+"/"+current.min:""):"";
- $("done").hidden=!!current;$("skip").disabled=!current;$("undo").disabled=!state.history.length;$("ref").disabled=!!count;$("pitch").textContent="—";$("needle").hidden=true;
+ $("expected").textContent=current?"Expected "+note(tuning[current.s]+current.f)+" · "+(hz(tuning[current.s]+current.f,state.ref)*2**((current.target??0)/1200)).toFixed(2)+" Hz"+(has(current.target)?" · target "+fmt(current.target):"")+(current.min>1?" · Pluck "+(Math.min(values(state,current.s,current.f,current.k).length,current.min-1)+1)+"/"+current.min:""):"";
+ $("done").hidden=!!current;$("skip").disabled=!current||!!state.experiment?.active;$("tone").disabled=!current;$("toneInfo").textContent=current?"Listen, then mute playback before measuring.":"";$("undo").disabled=!state.history.length||!!state.experiment?.active;$("ref").disabled=!!count;$("pitch").textContent="—";$("needle").hidden=true;
  $("status").textContent=audio?"Mute, then pluck the indicated note.":"Enable the microphone to begin.";
 }
-function accept(){if(!ready||!current)return;const key=current.key;const sample={...ready,time:Date.now()};(state.data[key]??=[]).push(sample);state.skipped=state.skipped.filter(k=>k!==key);state.history.push({key,sample});persist();advance()}
-function skip(){if(!current)return;state.skipped=[...new Set([...state.skipped,current.key])];persist();advance()}
-function undo(){const h=state.history.pop();if(!h)return;const a=state.data[h.key];if(a?.length)a.pop();if(a&&!a.length)delete state.data[h.key];state.skipped=state.skipped.filter(k=>k!==h.key);persist();advance()}
+function accept(){if(!ready||!current||tonePlaying)return;if(has(current.target)&&Math.abs(ready.c-current.target)>3)return;const key=current.key;const sample={...ready,time:Date.now()};(state.data[key]??=[]).push(sample);state.skipped=state.skipped.filter(k=>k!==key);state.history.push({key,sample});persist();advance()}
+function skip(){if(!current||state.experiment?.active)return;state.skipped=[...new Set([...state.skipped,current.key])];persist();advance()}
+function undo(){if(state.experiment?.active){return}const h=state.history.pop();if(!h)return;const a=state.data[h.key];if(a?.length)a.pop();if(a&&!a.length)delete state.data[h.key];state.skipped=state.skipped.filter(k=>k!==h.key);persist();advance()}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 function renderMap(){
  const root=$("grid"),absolute=$("view").value==="absolute";root.replaceChildren();const head=root.insertRow();for(const x of ["String",...range(state.max+1)])head.append(el("th",x));
- for(let s=5;s>=0;s--){const row=root.insertRow();row.append(el("th",names[s]));for(let f=0;f<=state.max;f++){const v=absolute||!f?read(state,s,f):delta(state,s,f),a=values(state,s,f),button=el("button",v===null?"—":fmt(v).replace("¢",""),v===null?"":Math.abs(v)<=5?"ok":v<0?"flat":"sharp");button.title=a.length+" captures; spread "+fmt(spread(a));button.setAttribute("aria-label",names[s]+" fret "+f+" "+fmt(v));button.onclick=()=>{state.skipped=state.skipped.filter(k=>k!==id(s,f));persist();pick(task(s,f,"normal","Manual recheck. Mute before a new pluck.","Manual",a.length+1));navigate("scan")};if(current?.key===id(s,f))button.classList.add("sel");row.insertCell().append(button)}}
+ for(let s=5;s>=0;s--){const row=root.insertRow();row.append(el("th",names[s]));for(let f=0;f<=state.max;f++){const v=absolute||!f?read(state,s,f):delta(state,s,f),a=values(state,s,f),button=el("button",v===null?"—":fmt(v).replace("¢",""),v===null?"":Math.abs(v)<=5?"ok":v<0?"flat":"sharp");button.title=a.length+" captures; spread "+fmt(spread(a));button.setAttribute("aria-label",names[s]+" fret "+f+" "+fmt(v));button.onclick=()=>{if(state.experiment?.active){navigate("scan");return}state.skipped=state.skipped.filter(k=>k!==id(s,f));persist();pick(task(s,f,"normal","Manual recheck. Mute before a new pluck.","Manual",a.length+1));navigate("scan")};if(current?.key===id(s,f))button.classList.add("sel");row.insertCell().append(button)}}
 }
 function renderResults(){
  const root=$("findings"), findings=hypotheses(state), measured=range(6).reduce((n,s)=>n+range(state.max+1).filter(f=>values(state,s,f).length).length,0);
@@ -156,17 +249,65 @@ function renderResults(){
  question("buzz","Fret behavior","Do any notes buzz, choke or decay unusually quickly?",[["unknown","Not checked"],["none","No obvious issues"],["local","Localized to particular frets"],["many","Across many frets"]]);
  for(const [key,msg] of [["relief",state.answers.relief==="large"?"Large observed relief supports a mid-neck action investigation.":state.answers.relief==="none"?"No apparent relief may indicate a straight neck or backbow; check specifications.":""],["action",state.answers.action==="high"?"High measured action can contribute to sharpening under fretting.":""],["buzz",state.answers.buzz==="local"?"Localized buzz or choking supports inspecting fret level and wear.":""]])if(msg)qs.append(el("p",msg,"muted"));
  const checks=$("validation");checks.replaceChildren();const vh=checks.insertRow();for(const x of ["String","Open drift","Octave error","Pressure 1","Pressure 12"])vh.append(el("th",x));
- for(let s=0;s<6;s++){const row=checks.insertRow();row.append(el("th",names[s]));for(const [f,k,v,why] of [[0,"drift",drift(state,s),"Recheck open pitch without retuning."],[12,"harmonic",octave(state,s),"Touch the 12th fret lightly, pluck and lift."],[1,"light",pressure(state,s,1),"Fret 1 with minimum clean pressure."],[12,"light",pressure(state,s,12),"Fret 12 with minimum clean pressure."]]){const b=el("button",fmt(v),v===null?"":Math.abs(v)<=5?"ok":v<0?"flat":"sharp");b.setAttribute("aria-label",names[s]+" "+k+" fret "+f+" "+fmt(v));b.onclick=()=>{state.skipped=state.skipped.filter(x=>x!==id(s,f,k));persist();pick(task(s,f,k,why,"Manual validation",values(state,s,f,k).length+1));navigate("scan")};row.insertCell().append(b)}}
+ for(let s=0;s<6;s++){const row=checks.insertRow();row.append(el("th",names[s]));for(const [f,k,v,why] of [[0,"drift",drift(state,s),"Recheck open pitch without retuning."],[12,"harmonic",octave(state,s),"Touch the 12th fret lightly, pluck and lift."],[1,"light",pressure(state,s,1),"Fret 1 with minimum clean pressure."],[12,"light",pressure(state,s,12),"Fret 12 with minimum clean pressure."]]){const b=el("button",fmt(v),v===null?"":Math.abs(v)<=5?"ok":v<0?"flat":"sharp");b.setAttribute("aria-label",names[s]+" "+k+" fret "+f+" "+fmt(v));b.onclick=()=>{if(state.experiment?.active){navigate("scan");return}state.skipped=state.skipped.filter(x=>x!==id(s,f,k));persist();pick(task(s,f,k,why,"Manual validation",values(state,s,f,k).length+1));navigate("scan")};row.insertCell().append(b)}}
+ renderAdvanced();
  const table=$("chords");table.replaceChildren();const head=table.insertRow();for(const x of ["Chord","As played","Open tuned","5th-fret tuned"])head.append(el("th",x));
  for(const c of chordScores(state)){const row=table.insertRow();for(const x of [c.name,...[c.actual,c.independent,c.chain].map(v=>v===null?"—":v.toFixed(1)+"¢")])row.insertCell().textContent=x}
  let total=0, offsets=[fmt(0)];for(let s=0;s<5;s++){const v=delta(state,s,s===3?4:5);total=has(total,v)?total+v:null;offsets.push(fmt(total))}
  $("chain").textContent=names.map((n,s)=>n+" "+offsets[s]).join(" · ")+" (predicted offsets anchored to low E). The model assumes pitch curves stay approximately unchanged when tuning is adjusted.";
 }
+
+let toneContext=null,tonePlaying=false,toneToken=0,toneNodes=[];
+function stopTone(){toneToken++;for(const o of toneNodes){try{o.stop()}catch{}}toneNodes=[];tonePlaying=false;$("tone").textContent="Play target tone";audio?.arm()}
+async function playTones(freqs){
+ if(tonePlaying){stopTone();return}if(!freqs.length||freqs.some(x=>!has(x)))return;
+ tonePlaying=true;const token=++toneToken;ready=null;$("capture").disabled=true;$("tone").textContent="Stop tone";
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;toneContext??=new AC();await toneContext.resume();if(token!==toneToken)return;
+  const now=toneContext.currentTime;
+  for(const f of freqs){
+   // Quiet harmonic-rich reference is audible even on small phone speakers.
+   for(const [harmonic,amp] of [[1,1],[2,.28],[3,.1]]){const o=toneContext.createOscillator(),g=toneContext.createGain();o.frequency.value=f*harmonic;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.10*amp/freqs.length,now+.06);g.gain.setValueAtTime(.10*amp/freqs.length,now+1.35);g.gain.linearRampToValueAtTime(0,now+1.55);o.connect(g).connect(toneContext.destination);o.start(now);o.stop(now+1.6);o.onended=()=>{o.disconnect();g.disconnect()};toneNodes.push(o)}
+  }
+  setTimeout(()=>{if(token===toneToken)stopTone()},1900);
+ }catch(e){stopTone();$("status").textContent="Tone unavailable: "+e.message}
+}
+function referenceFrequency(t){return hz(tuning[t.s]+t.f,state.ref)*2**((t.target??0)/1200)}
+function renderIntervals(){
+ const name=$("chordChoice").value,tones=chordTones(state,name),table=$("intervals");table.replaceChildren();const head=table.insertRow();for(const v of ["Pair","ET error","Pure error","Beat Hz"])head.append(el("th",v));
+ for(const p of intervals(tones)){const a=hz(p.a.n,state.ref)*2**(p.a.c/1200),b=hz(p.b.n,state.ref)*2**(p.b.c/1200),beat=Math.abs(a*p.num-b*p.den),row=table.insertRow();for(const v of [note(p.a.n)+"–"+note(p.b.n),fmt(p.et),fmt(p.just),beat.toFixed(2)])row.insertCell().textContent=v}
+ $("listenActual").disabled=tones.some(t=>!has(t.c));
+}
+function listenChord(kind){
+ const name=$("chordChoice").value,tones=chordTones(state,name),root=Math.min(...tones.map(t=>t.n));if(kind==="actual"&&tones.some(t=>!has(t.c)))return;
+ const fs=tones.map(t=>{if(kind==="pure"){const n=t.n-root,pair=ratios[n%12];if(pair)return hz(root,state.ref)*pair[0]/pair[1]*2**Math.floor(n/12)}return hz(t.n,state.ref)*2**((kind==="actual"?t.c:0)/1200)});playTones(fs)
+}
+function renderAdvanced(){
+ const curve=$("curves");curve.replaceChildren();let count=0;
+ for(let i=0;i<6;i++){const p=profile(state,i);if(!p)continue;count++;curve.append(el("p",names[i]+": fretted offset "+fmt(p.a)+", length-dependent term at fret 12 "+fmt(p.b)+", residual RMS "+fmt(p.rms)+". Largest residual: fret "+p.worst.f+" ("+fmt(p.worst.r)+")."))}
+ if(!count)curve.append(el("p","Complete stable baseline measurements to fit the pitch curves.","muted"));
+ const pending=contradictions(state).filter(t=>!state.skipped.includes(t.key)&&values(state,t.s,t.f,t.k).length<t.min);
+ if(pending.length)curve.append(el("p",pending.length+" unresolved cross-checks queued.","muted"));
+ for(let i=0;i<6;i++){const f=i===3?4:5;if(i===5)break;const a=read(state,i,f),b=read(state,i+1,0),c=read(state,i,f,"unison"),d=read(state,i+1,0,"unison");if(has(a,b,c,d))curve.append(el("p",names[i]+" → "+names[i+1]+" unison mismatch: "+fmt(a-b)+"; independent check "+fmt(c-d)+(Math.abs((a-b)-(c-d))>=6?" · inconsistent":"")))}
+ for(let i=0;i<6;i++){const conflicts=range(state.max+1).filter(f=>values(state,i,f).length>=2&&spread(values(state,i,f))>=6);if(conflicts.length)curve.append(el("p",names[i]+": unresolved repeat spread at frets "+conflicts.join(", ")+". Do not treat these notes as reliable.","muted"))}
+ const exp=$("experiment");exp.replaceChildren();const e=state.experiment,r=expResult(state);
+ if(e?.active){exp.append(el("p","Experiment in progress on "+names[e.s]+". Finish by restoring the original pitch "+fmt(e.original)+"."));const resume=el("button","Resume experiment");resume.onclick=()=>{advance();navigate("scan")};exp.append(resume);const cancel=el("button","Abort & restore");cancel.onclick=()=>{state.experiment.aborted=true;persist();advance();navigate("scan")};exp.append(cancel)}
+ else if(e){exp.append(el("p",r&&!e.aborted?names[e.s]+": change in relative fret error after lowering pitch: "+r.map(v=>"fret "+v.f+" "+fmt(v.d)).join(" · ")+(r.some(v=>Math.abs(v.d)>=6)?". Tension/setup sensitivity or changed fretting behavior; repeat before attributing a cause.":". The curve stayed approximately stable across the perturbation."):"Experiment incomplete or drift exceeded tolerance. Original open pitch target: "+fmt(e.original)+".","muted"))}
+ if(!e?.active){const candidate=experimentCandidate(state),btn=el("button","Run controlled detuning test");btn.disabled=candidate===null||!!nextTask(state);btn.onclick=()=>{if(!confirm("Lower one string by 20 cents, measure three frets, then restore it. Do not change other strings. Start?"))return;for(const k of Object.keys(state.data))if(k.includes(":exp-"))delete state.data[k];state.history=state.history.filter(h=>!h.key.includes(":exp-"));state.experiment={s:candidate,original:read(state,candidate,0),active:true};persist();advance();navigate("scan")};exp.append(btn,el("p","Available after a stable scan. Uses a modest downward pitch perturbation; no mechanical adjustment.","muted"))}
+ renderIntervals();renderOptimizer();
+}
+function renderOptimizer(){
+ const root=$("optimizer");root.replaceChildren();const result=optimize(state,$("goal").value);if(!result){root.append(el("p","Requires stable measurements on all six strings.","muted"));return}
+ root.append(el("p","Predicted weighted RMS: "+result.base.toFixed(1)+"¢ → "+result.after.toFixed(1)+"¢ across "+result.count+" objective terms. Offsets are from standard open pitches, not from your current tuning."));
+ for(let i=0;i<6;i++){const row=el("div",undefined,"row between line"),target=hz(tuning[i],state.ref)*2**(result.x[i]/1200),b=el("button","Tone");b.onclick=()=>playTones([target]);row.append(el("span",names[i]+" · "+fmt(result.x[i])+" · "+target.toFixed(2)+" Hz"),b);root.append(row)}
+ root.append(el("p","Do not retune during the baseline or tension experiment. These are compromise targets, not a repair. Start a fresh scan after trying them to validate the prediction.","muted"));
+}
+
 class Listener{
  constructor(ctx,stream,detector,analyser){Object.assign(this,{ctx,stream,detector,analyser});this.buf=new Float32Array(analyser.fftSize);this.arm(true);this.timer=setInterval(()=>this.tick(),75)}
  arm(initial=false){this.frames=[];this.wait= !initial;this.release=initial;this.peak=initial?0:(this.peak||0);this.start=0}
  tick(){
-  if(!current||tab!=="scan"){ready=null;$("capture").disabled=true;return}
+  if(tonePlaying||!current||tab!=="scan"){ready=null;$("capture").disabled=true;return}
   this.analyser.getFloatTimeDomainData(this.buf);let energy=0;for(const v of this.buf)energy+=v*v;const rms=Math.sqrt(energy/this.buf.length),now=performance.now(), floor=.0012;
   const [f,clarity]=rms>floor?this.detector.findPitch(this.buf,this.ctx.sampleRate):[0,0];
   const valid=f>0&&clarity>=.87,v=valid?cents(f,hz(tuning[current.s]+current.f,state.ref)):null, correct=valid&&Math.abs(v)<=90;
@@ -177,10 +318,10 @@ class Listener{
   if(correct&&!this.wait&&!this.release){this.peak=Math.max(this.peak,rms);if(now-this.start>=200){this.frames.push({c:v,clarity,rms});if(this.frames.length>7)this.frames.shift()}}
   if(!correct||quiet)this.frames=[];
   const readings=this.frames.map(x=>x.c), width=spread(readings);
-  ready=correct&&readings.length>=5&&width<=4?{c:median(readings),spread:width,clarity:median(this.frames.map(x=>x.clarity)),rms:median(this.frames.map(x=>x.rms))}:null;
+  ready=correct&&readings.length>=5&&width<=4&&(!has(current.target)||Math.abs(median(readings)-current.target)<=3)?{c:median(readings),spread:width,clarity:median(this.frames.map(x=>x.clarity)),rms:median(this.frames.map(x=>x.rms))}:null;
   $("capture").disabled=!ready;
-  $("pitch").textContent=fmt(ready?.c??v);$("needle").hidden=v===null;if(v!==null)$("needle").style.left=Math.min(100,Math.max(0,50+(ready?.c??v)))+"%";
-  $("status").textContent=ready?"Stable · "+Math.round(ready.clarity*100)+"% clarity":this.wait?"Mute the string before the next pluck.":!valid?"Pluck "+names[current.s]+"; keep other strings muted.":!correct?"Wrong note · expected "+note(tuning[current.s]+current.f):"Let the note settle…";
+  $("pitch").textContent=fmt(v===null?null:(ready?.c??v)-(current.target??0));$("needle").hidden=v===null;if(v!==null)$("needle").style.left=clamp(50+(ready?.c??v)-(current.target??0),0,100)+"%";
+  $("status").textContent=ready?"Stable · "+Math.round(ready.clarity*100)+"% clarity":this.wait?"Mute the string before the next pluck.":!valid?"Pluck "+names[current.s]+"; keep other strings muted.":!correct?"Wrong note · expected "+note(tuning[current.s]+current.f):has(current.target)&&Math.abs(v-current.target)>3?"Adjust tuning toward zero; target is "+fmt(current.target)+".":"Let the note settle…";
   if(ready&&$("auto").checked)accept();
  }
  close(){clearInterval(this.timer);this.stream.getTracks().forEach(t=>t.stop());this.ctx.close().catch(()=>{})}
@@ -201,10 +342,10 @@ function download(name,type,content){const url=URL.createObjectURL(new Blob([con
 function sync(){for(const k of ["mode","max","capo","instrument","strings","ref"])$(k).value=state[k];$("importOld").hidden=!oldData()||!!Object.keys(state.data).length}
 for(const k of ["mode","max","capo","instrument","strings","ref"])$(k).onchange=()=>{const v=["max","ref"].includes(k)?Number($(k).value):$(k).value;if(k==="ref"&&(!Number.isFinite(v)||v<415||v>466)){sync();return}state[k]=v;persist();advance()};
 for(const b of document.querySelectorAll("nav button"))b.onclick=()=>navigate(b.dataset.tab);
-$("mic").onclick=start;$("capture").onclick=accept;$("skip").onclick=skip;$("undo").onclick=undo;$("rearm").onclick=()=>{audio?.arm();ready=null;$("capture").disabled=true};$("showResults").onclick=()=>navigate("results");$("full").onclick=()=>{state.mode="full";sync();persist();advance()};$("view").onchange=renderMap;
-$("reset").onclick=()=>{if(confirm("Start a new scan? Export current results first if you want to keep them.")){const {mode,max,capo,instrument,strings,ref}=state;state={...newState(),mode,max,capo,instrument,strings,ref};sync();persist();advance();navigate("scan")}};
+$("tone").onclick=()=>{if(current)playTones([referenceFrequency(current)])};$("chordChoice").onchange=renderIntervals;$("goal").onchange=renderOptimizer;$("listenET").onclick=()=>listenChord("et");$("listenJust").onclick=()=>listenChord("pure");$("listenActual").onclick=()=>listenChord("actual");$("mic").onclick=start;$("capture").onclick=accept;$("skip").onclick=skip;$("undo").onclick=undo;$("rearm").onclick=()=>{audio?.arm();ready=null;$("capture").disabled=true};$("showResults").onclick=()=>navigate("results");$("full").onclick=()=>{state.mode="full";sync();persist();advance()};$("view").onchange=renderMap;
+$("reset").onclick=()=>{if(state.experiment?.active){alert("Restore the experimental string first.");return}if(confirm("Start a new scan? Export current results first if you want to keep them.")){const {mode,max,capo,instrument,strings,ref}=state;state={...newState(),mode,max,capo,instrument,strings,ref};sync();persist();advance();navigate("scan")}};
 $("importOld").onclick=()=>{const old=oldData();if(!old||!confirm("Import legacy normal notes? They lack quality and drift metadata. For diagnosis, a fresh scan is preferable."))return;for(const [k,a] of Object.entries(old.data||{}))if(/^[0-5]:([0-9]|1[0-9]|2[0-4])$/.test(k)&&Array.isArray(a))state.data[k+":normal"]=a.filter(Number.isFinite).map(c=>({c,legacy:true}));sync();persist();advance();navigate("scan")};
 $("export").onclick=()=>{const rows=["string,fret,test,attempt,cents,frame_spread,clarity,rms,time"];for(const [k,a] of Object.entries(state.data)){const [s,f,test]=k.split(":");a.forEach((x,i)=>rows.push([names[s],f,test,i+1,x.c,x.spread??"",x.clarity??"",x.rms??"",x.time?new Date(x.time).toISOString():""].join(",")))}download("fretcheck.csv","text/csv",rows.join("\n"))};$("json").onclick=()=>download("fretcheck.json","application/json",JSON.stringify(state,null,2));
-document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});window.addEventListener("pagehide",stop);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){stopTone();stop()}});window.addEventListener("pagehide",()=>{stopTone();stop()});
 sync();advance();
 </script></body></html>
