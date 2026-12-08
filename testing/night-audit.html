@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Night Audit Simulator · 6</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Night Audit Simulator · 7</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#18212a;color:#f0f4f5;font:14px system-ui,sans-serif;overflow:hidden;touch-action:none}#view{position:relative;z-index:1;width:100vw;height:100dvh;display:block;touch-action:none}#hud{z-index:2;position:fixed;top:12px;left:12px;background:#17232de8;border:1px solid #ffffff24;border-radius:10px;padding:12px 15px;max-width:calc(100vw - 24px)}h1{font-size:16px;margin:0 0 5px}small{color:#b9c7d1;line-height:1.5}#map{z-index:2;position:fixed;right:12px;top:12px;width:150px;height:165px;background:#17232de8;border:1px solid #ffffff24;border-radius:8px;cursor:pointer;touch-action:none}#tools{z-index:2;position:fixed;bottom:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}button,select{color:#f2f6f8;background:#263849e8;border:1px solid #ffffff40;padding:10px 13px;border-radius:8px;font:inherit;touch-action:none;cursor:pointer}button:active{background:#7962a3}#pad{z-index:2;position:fixed;bottom:16px;left:16px;display:grid;grid-template-columns:repeat(3,48px);gap:5px}#pad button{height:46px;padding:0;font-size:21px;user-select:none}#pad .up{grid-column:2}#pad .left{grid-column:1}#cross{z-index:2;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff9;pointer-events:none}#map.expanded{width:min(72vw,420px);height:min(78dvh,460px);z-index:5}#error{z-index:3;position:fixed;inset:40% 10% auto;background:#17232d;padding:20px;display:none}@media(max-width:650px){#hud{max-width:calc(100vw - 175px);padding:8px}#hud small{font-size:11px}#map{width:126px;height:140px}#tools{max-width:50vw}button,select{padding:8px;font-size:12px}}@media(max-height:470px){#hud small{display:none}#map{width:110px;height:120px}}</style>
 <canvas id="view"></canvas><div id="hud"><h1>Night Audit Simulator</h1><small>Drag to look · WASD / arrows to walk<br><span id="engine">Compatibility renderer</span> · estimated scale</small><div id="room" style="margin-top:5px;color:#d6c4ff"></div></div><canvas id="map" width="240" height="265" title="Tap a clear area to jump there"></canvas><div id="cross">+</div><div id="pad"><button class="up" data-key="w" aria-label="Forward">↑</button><button class="left" data-key="a" aria-label="Strafe left">←</button><button data-key="s" aria-label="Backward">↓</button><button data-key="d" aria-label="Strafe right">→</button></div><div id="tools"><select id="jump" aria-label="Jump to room"><option value="">Jump to…</option><option value="office">Middle room</option><option value="utility">Utility passage</option><option value="laundry">Laundry</option><option value="reception">Reception</option><option value="hall">Guest hallway</option></select><button id="auto">Auto walk</button><button id="reset">Reset</button><button id="light">Night mode</button><button id="maptoggle">Map</button></div><div id="error">WebGL is unavailable in this browser. Try opening this file in Chrome or Firefox.</div>
 <script>
@@ -43,7 +43,16 @@ function receptionFurniture(x,y,w,d,n,h){
   slab(x,y,w,d,.045,cream,.09);slab(x,y+d-t,w,t,h-.10,cream,.09);
   slab(x,y,w,d,.045,cream,.49);
   for(let j=0;j<=4;j++){let a=x+j*(w-t)/4;slab(a,y,t,d,h-.10,cream,.09);}
-  for(let j=0;j<4;j++){let a=x+4+j*(w-t)/4;slab(a,y+5,w*.17,d*.52,.19,pick(['#d5cbb5','#343837','#9b9b8e','#d7d2c7']),.135+(j%2)*.40);}
+  for(let j=0;j<4;j++){
+   const a=x+4+j*(w-t)/4,W=(w-t)/4-4;
+   // Cubbies: paper rolls, woven basket, jars, folders and small trays.
+   if(j===0){for(let k=0;k<3;k++)disk(a+W*.42,y+d*.32,.535+k*.075,.09,.073,'#eee9da');}
+   if(j===1){slab(a,y+5,W,d*.52,.25,'#363735',.535);for(let k=0;k<5;k++)slab(a,y+4.7,W,.35,.009,'#6a6256',.55+k*.04);}
+   if(j===2){disk(a+W*.38,y+d*.32,.535,.095,.23,'#c09e76');disk(a+W*.38,y+d*.32,.765,.10,.026,'#504338');}
+   if(j===3){for(let k=0;k<5;k++)slab(a+k*W*.16,y+6,W*.13,d*.48,.30,pick(['#423f36','#8d7a5e','#c9c4b6']),.535);}
+   slab(a,y+6,W,d*.55,.027,'#343d40',.135);for(const z of [y+6,y+d*.55+6])slab(a,z,W,1,.10,'#343d40',.16);
+   if(j===3)for(let k=0;k<5;k++)slab(a+2,y+7,W-4,d*.44,.014,'#ded9c9',.17+k*.016);
+  }
   disk(x+w*.65,y+d*.45,h+.026,.075,.035,'#777d7e',16);disk(x+w*.65,y+d*.45,h+.061,.038,.065,'#aeb5b6',16);
  }else if(n==='Desk chair'){
   disk(x+w/2,y+d/2,.04,.28,.035,'#777b7d',16);disk(x+w/2,y+d/2,.07,.055,.59,'#73797b');slab(x+2,y+4,w-4,d-7,.09,dark,.62);slab(x+2,y,w-4,3,.40,dark,.70);
@@ -53,6 +62,31 @@ function receptionFurniture(x,y,w,d,n,h){
  }
 }
 function machineFront(n,x,y,w,d){return {side:'x',sign:n==='Dryer'?1:-1,a:n==='Dryer'?x+w:x,b:y+d/2};}
+function machineDimensions(n,h,d){return {z:h*(n==='Dryer'?.52:.49),r:Math.min(n==='55 lb washer'?.57:n==='Dryer'?.48:.43,U(d)*.37,h*.37)};}
+function machineDetail(x,y,w,d,h,n,color){
+ const f=machineFront(n,x,y,w,d),{z,r}=machineDimensions(n,h,d),fx=f.sign>0?f.a:f.a-1;
+ box(x,y,w,d,h,color);
+ if(n==='Dryer'){
+  slab(fx,y+1,1,d-2,.16,'#32383a',.07);
+  slab(fx,y+1,1,d-2,.045,'#535a5b',.36);
+  slab(fx,y+1,1,d-2,.03,'#b8b9b3',h-.33);
+ }else{
+  slab(fx,y+1,1,d-2,h-.12,'#a8b1b3',.06);
+  slab(fx,y+2,1,d-4,.065,'#2c3334',.08);
+  for(let j=0;j<3;j++)slab(fx+f.sign*.3,y+d*.12+j*d*.25,1,d*.12,.018,'#747f81',.16);
+ }
+ const center=[f.a+f.sign*1.25,f.b];
+ for(let i=0;i<32;i++){
+  const a=i*Math.PI/16,b=(i+1)*Math.PI/16,v=(t,R)=>[U(center[0]),z+Math.sin(t)*R,U(center[1])+Math.cos(t)*R];
+  quad(v(a,r),v(b,r),v(b,r*.81),v(a,r*.81),rgb('#a6aeb0'));
+  quad(v(a,r*.81),v(b,r*.81),v(b,0),v(a,0),rgb('#253236'));
+ }
+ slab(fx+f.sign*.8,y+d*.16,1,d*.69,.17,'#293236',h-.24);
+ slab(fx+f.sign*1.4,y+d*.23,1,d*.23,.06,'#182b28',h-.18);
+ for(let j=0;j<4;j++)slab(fx+f.sign*1.7,y+d*.57+j*2.5,.8,1.7,.034,j===0?'#bb493c':'#dadbd2',h-.17);
+ slab(fx+f.sign*.8,f.b+r/.025*.82,1.4,3,.18,'#4f595b',z-.09);
+ slab(fx+f.sign*.9,y+d*.10,1,d*.20,.045,'#c5c7c5',h-.29);
+}
 // Furniture detail is generated from the canonical fixture footprints.
 function wireShelf(x,y,w,d,z){
  const c='#aeb7b8';
@@ -79,6 +113,15 @@ function lockerDetail(x,y,w,d,h){
   slab(face+1,b+cell*.10,1,2,.09,'#555d52',z+H*.43);
  }
 }
+function looseLinen(x,y,w,d,z,amplitude=.11){
+ const N=5,phase=rand()*6.28,pts=[];
+ for(let j=0;j<=N;j++){const row=[];for(let i=0;i<=N;i++){
+  const u=i/N,v=j/N,edge=Math.sin(Math.PI*u)*Math.sin(Math.PI*v);
+  row.push([U(x+w*u+Math.sin(v*7+phase)*.9),z+amplitude*(.35*Math.sin(u*18+v*9+phase)+.30*Math.cos(v*16-u*5)+edge*.65),U(y+d*v)]);
+ }pts.push(row);}
+ const C=rgb(pick(['#f0eee7','#e9e6df','#f7f5ef','#e4e1da']));
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++)quad(pts[j][i],pts[j][i+1],pts[j+1][i+1],pts[j+1][i],C);
+}
 function laundryCart(x,y,w,d,h,n,color){
  const gray=n==='Gray cart'||n==='Linen cart',rim='#31393b';
  // The molded gray cart slopes inward toward its wheeled base.
@@ -100,11 +143,12 @@ function laundryCart(x,y,w,d,h,n,color){
  }else if(n==='Gray cart'){
   slab(x+w*.12,y+d*.06,w*.17,d*.88,.055,'#777e79',h-.02);
   slab(x+w*.15,y+d*.18,w*.1,d*.12,.055,'#464e4e',h+.035);
+  for(let j=0;j<3;j++)looseLinen(x+w*(.35+j*.12),y+d*.26,w*.25,d*.52,h-.22+j*.035,.09);
  }
  // Irregular linen piles rise just above the rim, not a uniform solid fill.
  if(n!=='Gray cart')for(let j=0;j<11;j++){
   const a=x+4+rand()*(w*.53),b=y+4+rand()*(d*.52);
-  towel(a,b,Math.min(w*.36,x+w-3-a),Math.min(d*.40,y+d-3-b),h-.21+rand()*.20);
+  looseLinen(a,b,Math.min(w*.45,x+w-3-a),Math.min(d*.48,y+d-3-b),h-.13+rand()*.16,.13);
  }
 }
 function fixture(f){const [x,y,w,d,c,n,h]=f, rack=/rack|shelf/i.test(n), cart=/cart|bin/i.test(n), machine=/washer|dryer/i.test(n), color=n==='Blue bin'?'#244c85':n==='Green bin'?'#245747':machine?(n==='Dryer'?'#f5f1e8':'#b5bec3'):n==='Lockers'?'#a7aa92':n==='Fridge'?'#eee6ce':n==='Filing cabinets'?'#b7b6a1':c;
@@ -119,7 +163,7 @@ function fixture(f){const [x,y,w,d,c,n,h]=f, rack=/rack|shelf/i.test(n), cart=/c
  }
  if(n==='Waste bin'){slab(x,y,w,d,.07,color);for(const [a,b,W,D] of [[x,y,w,2],[x,y+d-2,w,2],[x,y,2,d],[x+w-2,y,2,d]]){slab(a,b,W,D,h,color);slab(a,b,W,D,.04,'#c2c3bd',h-.04);}return;}
  if(cart){laundryCart(x,y,w,d,h,n,color);return;}
- if(machine){box(x,y,w,d,h,color);const front=machineFront(n,x,y,w,d),side=front.side,center=[front.a+front.sign*.2,front.b],z=h*.50,r=Math.min(.55,U(d)*.38);for(let i=0;i<32;i++){let a=i*Math.PI/16,b=(i+1)*Math.PI/16;const v=(t,R)=>side==='x'?[U(center[0]),z+Math.sin(t)*R,U(center[1])+Math.cos(t)*R]:[U(center[0])+Math.cos(t)*R,z+Math.sin(t)*R,U(center[1])];quad(v(a,r),v(b,r),v(b,r*.82),v(a,r*.82),rgb('#899295'));quad(v(a,r*.82),v(b,r*.82),v(b,0),v(a,0),rgb('#263238'));}const fx=front.sign>0?front.a:front.a-1;slab(fx,y+4,1,d-8,.13,'#242e32',h-.23);slab(fx+front.sign,y+8,1,10,.035,'#8bc7a0',h-.19);slab(fx,y+2,1,d-4,.10,'#353a3c',.10);return;}
+ if(machine){machineDetail(x,y,w,d,h,n,color);return;}
  if(/table|desk|workstation|counter/i.test(n)&&n!=='Kitchen counter'){legs(x,y,w,d,h-.06);slab(x,y,w,d,.06,n==='Black worktable'?'#303337':'#ddd4c3',h-.06);if(n==='Folding table'){for(let j=0;j<4;j++)for(let k=0;k<2;k++)towel(x+6+j*(w-12)/4,y+5,(w-12)/4-3,d-10,h+k*.09)}else if(n==='Admin desk'){slab(x+w*.32,y+12,w*.28,d*.35,.035,'#42494d',h);slab(x+w*.32,y+12,w*.28,2,.22,'#768894',h+.035);slab(x+3,y+3,w*.18,d*.5,.13,'#b4b5ad',h);slab(x+3,y+d*.6,w*.18,d*.28,.10,'#b1a798',h);slab(x+w*.78,y+4,w*.17,d-8,h-.1,'#d3c9b6');}else if(n==='Black worktable'){slab(x,y,w,d,.05,'#3b3f40',.25);for(let j=0;j<4;j++)slab(x+4+j*(w-8)/4,y+4,(w-8)/4-2,d-8,.12,'#bdb4a2',.3)}return;}
  box(x,y,w,d,h,color);
  if(n==='Lockers')lockerDetail(x,y,w,d,h);
@@ -157,9 +201,18 @@ function receptionDetails(){
    quad(v(M,z+.28),v(R,z),v(R,z+step-.008),v(M,z+.28+step-.008),C);
   }
  }
+ // Generic decorative artwork and front-desk accessories from the photographs.
+ slab(482,829.4,58,1.4,.67,'#302c29',1.30);
+ slab(484,831,54,.7,.62,'#e0d9ca',1.325);
+ slab(488,832,46,.7,.52,'#8099a4',1.375);
+ for(let i=0;i<6;i++){
+  const a=488+i*8,z=1.40+.12*(i%3);
+  quad([U(a),1.38,U(833)],[U(a+4),z+.26,U(833)],[U(a+8),1.38,U(833)],[U(a),1.38,U(833)],rgb(['#4b5250','#646c5b','#797365'][i%3]));
+ }
  // Narrow console, seasonal ornaments, candles and framed landscapes.
  slab(475,830,70,15,.045,'#483a33',.78);legs(475,830,70,15,.78,'#493c34');
- for(let i=0;i<6;i++)disk(481+i*9,837,.825,.045,.09+(i%3)*.035,'#eac77f');
+ for(let i=0;i<6;i++){let a=481+i*9;disk(a,837,.825,.045,.09+(i%3)*.035,'#eac77f');disk(a,837,.915+(i%3)*.035,.012,.016,'#fff2bd');}
+ plant(510,837,.825);
  for(let i=0;i<15;i++){let a=495+i*15,b=969-7*Math.sin(i*Math.PI/14);disk(a,b,2.24-.13*Math.sin(i*Math.PI/14),.055,.10,['#9f343c','#c5a05c','#693e56'][i%3],12);}
 }
 receptionDetails();
@@ -186,6 +239,17 @@ for(const z of [1.15,1.95])slab(452,567.7,184,1.8,.03,'#c8ab78',z);
 for(let k=0;k<6;k++)paperFace(463+k*25,567.2,10+k%3*3,.21,1.4+(k%2)*.16,'#f2eee3',-1);
 // Folded sheet stacks beneath the long worktop.
 const fold=data.fixtures.find(f=>f[5]==='Folding table');
+ // Extra worktop materials: loose sheets, cleaning bottle and folded paper notes.
+ looseLinen(fold[0]+fold[2]*.20,fold[1]+8,fold[2]*.26,fold[3]-14,fold[6]+.17,.06);
+ looseLinen(fold[0]+fold[2]*.66,fold[1]+5,fold[2]*.20,fold[3]-12,fold[6]+.17,.08);
+ disk(fold[0]+fold[2]*.93,fold[1]+10,fold[6],.065,.16,'#8bab79');
+ disk(fold[0]+fold[2]*.93,fold[1]+10,fold[6]+.16,.035,.06,'#e1e5d9');
+ // Laundry wall accessories, reproduced generically.
+ slab(570,144.1,43,1.5,.35,'#e6e8df',1.50);
+ slab(574,146,35,.8,.06,'#b94c49',1.72);
+ paperFace(620,144.6,24,.28,1.48,'#f2eee7',1);
+ for(let i=0;i<3;i++){slab(650+i*13,144.5,9,1,.17,'#e7e5de',1.50);slab(651+i*13,146,7,1,.025,'#638d85',1.57);}
+
 for(let j=0;j<4;j++)stackedLinen(fold[0]+7+j*(fold[2]-12)/4,fold[1]+5,(fold[2]-12)/4-4,fold[3]-10,.12,4+j%2);
 // Fluorescent housings in the laundry; narrower and cooler than lobby lighting.
 for(const [a,b] of [[515,195],[704,195],[625,395],[520,505]]){
@@ -269,12 +333,18 @@ async function upgradeRenderer(){
     }
     for(const [x,y,w,d,c,n,h] of data.fixtures){
       if(!/washer|dryer/i.test(n))continue;
-      const front=machineFront(n,x,y,w,d),r=Math.min(.55,U(d)*.38),a=front.a+front.sign*1.5,b=front.b;
-      const ring=add(new T.TorusGeometry(r*.92,.042,8,32),mat('#b8c0c4',.76,.28),a,b,h*.5);
+      const front=machineFront(n,x,y,w,d),{z,r}=machineDimensions(n,h,d),a=front.a+front.sign*1.65,b=front.b;
+      const ring=add(new T.TorusGeometry(r*.92,.042,8,32),mat('#b8c0c4',.76,.28),a,b,z);
       ring.rotation.y=Math.PI/2;
-      const glass=add(new T.CircleGeometry(r*.76,32),mat('#263942',.28,.18),a+front.sign*.7,b,h*.5);
+      const glass=add(new T.CircleGeometry(r*.76,32),mat('#263942',.28,.18),a+front.sign*.7,b,z);
       glass.material.side=T.DoubleSide;glass.rotation.y=Math.PI/2;
-      for(let i=0;i<3;i++)block(a,y+d*.2+i*5,1,2,.025,h-.16,i===0?'#78d59b':'#efc36f');
+      const gasket=add(new T.TorusGeometry(r*.77,.021,6,32),mat('#343a3b',.05,.85),a+front.sign*.4,b,z);gasket.rotation.y=Math.PI/2;
+      if(n!=='Dryer'){
+       const shell=add(new T.CylinderGeometry(r*1.02,r*1.02,.14,32),mat('#b7c0c3',.68,.31),a-front.sign*2,b,z);shell.rotation.z=Math.PI/2;
+       block(a+front.sign*.8,b+r/.025*.65,1.8,2.7,.19,z-.09,'#777e80',.7,.32);
+      }
+      const glare=add(new T.CircleGeometry(r*.64,24),new T.MeshBasicMaterial({color:'#afc3cc',transparent:true,opacity:.10,side:T.DoubleSide,depthWrite:false}),a+front.sign*.9,b,z);
+      glare.rotation.y=Math.PI/2;
     }
     // Three.js-specific curved details are instanced over the shared furniture models.
     for(const [x,y,w,d,c,n,h] of data.fixtures){
@@ -286,6 +356,18 @@ async function upgradeRenderer(){
       for(const b of [y-0.3,y+d+.3]){const wheel=add(new T.CylinderGeometry(.13,.13,.065,16),mat('#343a3a'),x+w*.74,b,.14);wheel.rotation.x=Math.PI/2;const hub=add(new T.CylinderGeometry(.083,.083,.075,12),mat('#a14836'),x+w*.74,b,.14);hub.rotation.x=Math.PI/2;}
      }
      if(n==='Counter')block(x+.4,y+.4,w-.8,d-.8,.009,h+.025,'#b6d7cf',.08,.18);
+    }
+    // Emissive screen faces use a synthetic generic desktop; no real guest or system data.
+    const screenCanvas=document.createElement('canvas');screenCanvas.width=512;screenCanvas.height=288;
+    const ui=screenCanvas.getContext('2d');
+    ui.fillStyle='#d8eef5';ui.fillRect(0,0,512,288);ui.fillStyle='#789aa9';ui.fillRect(0,0,512,18);
+    ui.fillStyle='#f3f7f9';ui.fillRect(20,40,472,225);
+    for(let i=0;i<8;i++){const a=32+i%4*116,b=56+Math.floor(i/4)*92;ui.fillStyle='#dbe6ec';ui.fillRect(a,b,100,73);ui.fillStyle='#8ea7b3';ui.fillRect(a+11,b+15,26,24);ui.fillRect(a+11,b+49,71,4);}
+    const screenMap=new T.CanvasTexture(screenCanvas);screenMap.colorSpace=T.SRGBColorSpace;
+    const screenMat=new T.MeshBasicMaterial({map:screenMap,side:T.DoubleSide});
+    for(const [x,y,w,d,c,n,h] of data.fixtures.filter(f=>f[5]==='Workstation')){
+      const p=add(new T.PlaneGeometry(U(w*.52-2.5),.305),screenMat,x+w*.25+(w*.52)/2,y+7+d*.56*.48-.20,h+.385);
+      p.rotation.y=Math.PI;
     }
     for(const [a,b] of [[535,1125],[695,1125]]){
       block(a,b,65,3,.78,1.15,'#493c34');
