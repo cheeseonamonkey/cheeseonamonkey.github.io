@@ -16,7 +16,7 @@
   .hero { min-height: 92svh; display:flex; flex-direction:column; justify-content:center; cursor:pointer; -webkit-tap-highlight-color: transparent; }
   .hero:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   .hero h1 { font-family:"Anton", "Arial Black", sans-serif; font-weight:400; text-transform:uppercase;
-             letter-spacing:0.005em; line-height:0.98; font-size: clamp(3.4rem, 18.5vw, 9rem); }
+             letter-spacing:0.005em; line-height:0.98; font-size: clamp(3.7rem, 20.5vw, 10rem); }
   .hero h1 .w { display:block; animation: slam .5s cubic-bezier(.2,1.4,.4,1) both; }
   .hero h1 .w:nth-child(2){ animation-delay:.12s } .hero h1 .w:nth-child(3){ animation-delay:.24s }
   @keyframes slam { from { transform: translateY(-.35em) scale(1.06); opacity:0; } to { transform:none; opacity:1; } }
@@ -24,7 +24,7 @@
   .today { align-self:flex-end; text-align:right; margin-top:.35em; margin-right:4vw;
            transform: rotate(-2deg); animation: slam .5s cubic-bezier(.2,1.4,.4,1) .4s both; }
   .today-inner { font-family:"Instrument Serif", Georgia, serif; font-style:italic; text-transform:none;
-                 font-size: clamp(2.2rem, 11vw, 5rem); line-height:1;
+                 font-size: clamp(2.4rem, 12.5vw, 5.6rem); line-height:1;
                  display:inline-block; animation: wiggle 2.4s ease-in-out 1.2s infinite; transform-origin: left bottom; }
   @keyframes wiggle { 0%,88%,100% { transform: rotate(0); } 92% { transform: rotate(-2.5deg); } 96% { transform: rotate(1.5deg); } }
   .hero .hint { margin-top:2.5rem; opacity:.4; font-size:.95rem; animation: slam .5s ease .7s both; }
@@ -32,10 +32,10 @@
             padding:.45rem 0; font-weight:800; text-transform:uppercase; letter-spacing:.08em; }
   .ticker div { display:inline-block; padding-left:100%; animation: tick 16s linear infinite; }
   @keyframes tick { to { transform: translateX(-100%); } }
-  .below { padding: 2rem 0 3rem; display:flex; flex-direction:column; gap:1.1rem; font-size:1.05rem; text-align:left; }
+  .below { padding: 2rem 0 3rem; display:flex; flex-direction:column; gap:.8rem; font-size:1.05rem; text-align:left; }
   .below .price { font-size: 1.6rem; font-weight: 800; }
-  .below ul { list-style:none; }
-  .below li { padding:.25rem 0; }
+  .below ul { list-style:none; font-size:.92rem; line-height:1.3; }
+  .below li { padding:.05rem 0; }
   .below li span { float:right; font-weight:700; }
   .below a { color:#fff; }
   .below a:hover { background:#fff; color:#000; text-decoration:none; }
@@ -64,16 +64,16 @@
   <div class="hero" id="hero" role="button" tabindex="0" aria-label="Scroll down to buying information" title="↓ buying info">
     <h1><span class="w">Taking</span><span class="w">care of</span><span class="w">business.</span></h1>
     <div class="today"><span class="today-inner">(today!)</span></div>
-    <p class="hint">↓ tap for the buying part — or drag the letters around. Double-tap puts them back.</p>
+    <p class="hint">First touch takes you to the buying part. After that, the letters are yours — drag them. Double-tap puts them back.</p>
   </div>
 </main>
 <div class="ticker"><div>Taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp; taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp; taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp;</div></div>
 <main>
   <div class="below" id="buy">
     <p class="price">tcob.today — $395.</p>
+    <ul id="prices-list"></ul>
     <p><a href="https://www.namecheap.com/domains/marketplace/" rel="noopener">Buy it on Namecheap →</a><br>
        or email <a href="mailto:domain@tcob.today">domain@tcob.today</a></p>
-    <ul id="prices-list"></ul>
     <p class="pull">Oh — and we'll throw in tcb.today for <span style="font-size:1.3em;">free</span>.</p>
     <p class="dim">The other spelling, as an add-on. Its cousins are out there asking real money:</p>
     <ul id="tcb-list" class="dim"></ul>
@@ -83,8 +83,12 @@
 <script>
   const go = () => document.getElementById('buy').scrollIntoView({ behavior:'smooth', block:'start' });
   const hero = document.getElementById('hero');
-  let justDragged = false;
-  hero.addEventListener('click', () => { if (!justDragged) go(); });
+  /* The scroll happens exactly once: the first touch or hover, ever.
+     After that the hero is just a toy. */
+  let scrolledOnce = false;
+  const firstScroll = () => { if (scrolledOnce) return; scrolledOnce = true; go(); };
+  hero.addEventListener('pointerdown', firstScroll);
+  hero.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') firstScroll(); });
   hero.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   hero.addEventListener('dblclick', () => {
     document.querySelectorAll('.letter').forEach(l => { l.style.transform = ''; });
@@ -101,34 +105,37 @@
       word.appendChild(s);
     });
   });
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   document.querySelectorAll('.letter:not(.space)').forEach(letter => {
-    let sx, sy, ox = 0, oy = 0, moved = false;
+    let sx, sy, ox = 0, oy = 0, startScroll = 0, moved = false;
+    /* Rotation comes from the drag vector itself: direction sets the tilt,
+       distance sets how much. And if the page scrolls mid-drag (the famous
+       first touch), the scroll delta is folded in so the letter stays
+       glued to your finger — the scroll takes the drag with it. */
+    const pose = (e, held) => {
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      const dist = Math.hypot(dx, dy);
+      const rot = clamp(dx * 0.16 + dy * 0.05, -32, 32);
+      const scale = held ? 1 + Math.min(dist / 900, 0.18) : 1;
+      return 'translate(' + (ox + dx) + 'px,' + (oy + dy + (window.scrollY - startScroll)) + 'px)'
+           + ' rotate(' + rot + 'deg) scale(' + scale + ')';
+    };
     letter.addEventListener('pointerdown', e => {
       const m = /translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(letter.style.transform || '');
       ox = m ? +m[1] : 0; oy = m ? +m[2] : 0;
-      sx = e.clientX; sy = e.clientY; moved = false;
+      sx = e.clientX; sy = e.clientY; startScroll = window.scrollY; moved = false;
       letter.setPointerCapture(e.pointerId);
       letter.classList.add('grabbed');
       e.preventDefault();
     });
     letter.addEventListener('pointermove', e => {
       if (!letter.hasPointerCapture(e.pointerId)) return;
-      const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
-      if (moved) {
-        const rot = Math.max(-24, Math.min(24, dx * 0.15));
-        letter.style.transform = 'translate(' + (ox + dx) + 'px,' + (oy + dy) + 'px) rotate(' + rot + 'deg) scale(1.12)';
-      }
+      if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 6) moved = true;
+      if (moved) letter.style.transform = pose(e, true);
     });
     const end = e => {
       letter.classList.remove('grabbed');
-      if (moved) {
-        const dx = e.clientX - sx, dy = e.clientY - sy;
-        const rot = Math.max(-24, Math.min(24, dx * 0.15));
-        letter.style.transform = 'translate(' + (ox + dx) + 'px,' + (oy + dy) + 'px) rotate(' + rot + 'deg)';
-        justDragged = true;
-        setTimeout(() => justDragged = false, 50);
-      }
+      if (moved) letter.style.transform = pose(e, false);
     };
     letter.addEventListener('pointerup', end);
     letter.addEventListener('pointercancel', end);
