@@ -54,6 +54,9 @@
   .freeblink { animation: blink 1.1s steps(1) infinite; }
   @keyframes blink { 0%, 60% { opacity:1; } 61%, 100% { opacity:.15; } }
   .ticker:hover div { animation-duration: 4s; }
+  .letter { display:inline-block; touch-action:none; cursor:grab; position:relative; }
+  .letter.space { width:.28em; cursor:default; }
+  .letter.grabbed { cursor:grabbing; z-index:5; text-shadow: 0 0 24px rgba(255,255,255,.35); }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } html { scroll-behavior:auto; } }
   html { scroll-behavior:smooth; }
 </style>
@@ -63,7 +66,7 @@
   <div class="hero" id="hero" role="button" tabindex="0" aria-label="Scroll down to buying information" title="↓ buying info">
     <h1><span class="w">Taking</span><span class="w">care of</span><span class="w">business.</span></h1>
     <div class="today"><span class="today-inner">(today!)</span></div>
-    <p class="hint">↓ tap for the buying part</p>
+    <p class="hint">↓ tap for the buying part — or drag the letters around. Double-tap puts them back.</p>
   </div>
 </main>
 <div class="ticker"><div>Taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp; taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp; taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp;</div></div>
@@ -82,8 +85,56 @@
 <script>
   const go = () => document.getElementById('buy').scrollIntoView({ behavior:'smooth', block:'start' });
   const hero = document.getElementById('hero');
-  hero.addEventListener('click', go);
+  let justDragged = false;
+  hero.addEventListener('click', () => { if (!justDragged) go(); });
   hero.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  hero.addEventListener('dblclick', () => {
+    document.querySelectorAll('.letter').forEach(l => { l.style.transform = ''; });
+  });
+
+  /* Drag the letters around. Obviously. */
+  document.querySelectorAll('.hero h1 .w').forEach(word => {
+    const text = word.textContent;
+    word.textContent = '';
+    [...text].forEach(ch => {
+      const s = document.createElement('span');
+      s.className = 'letter' + (ch === ' ' ? ' space' : '');
+      s.textContent = ch === ' ' ? ' ' : ch;
+      word.appendChild(s);
+    });
+  });
+  document.querySelectorAll('.letter:not(.space)').forEach(letter => {
+    let sx, sy, ox = 0, oy = 0, moved = false;
+    letter.addEventListener('pointerdown', e => {
+      const m = /translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(letter.style.transform || '');
+      ox = m ? +m[1] : 0; oy = m ? +m[2] : 0;
+      sx = e.clientX; sy = e.clientY; moved = false;
+      letter.setPointerCapture(e.pointerId);
+      letter.classList.add('grabbed');
+      e.preventDefault();
+    });
+    letter.addEventListener('pointermove', e => {
+      if (!letter.hasPointerCapture(e.pointerId)) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+      if (moved) {
+        const rot = Math.max(-24, Math.min(24, dx * 0.15));
+        letter.style.transform = 'translate(' + (ox + dx) + 'px,' + (oy + dy) + 'px) rotate(' + rot + 'deg) scale(1.12)';
+      }
+    });
+    const end = e => {
+      letter.classList.remove('grabbed');
+      if (moved) {
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        const rot = Math.max(-24, Math.min(24, dx * 0.15));
+        letter.style.transform = 'translate(' + (ox + dx) + 'px,' + (oy + dy) + 'px) rotate(' + rot + 'deg)';
+        justDragged = true;
+        setTimeout(() => justDragged = false, 50);
+      }
+    };
+    letter.addEventListener('pointerup', end);
+    letter.addEventListener('pointercancel', end);
+  });
 
   const fallback = {"bundle":{"price":395},"comparables":[
     {"domain":"tcob.org","price":4850},{"domain":"tcob.net","price":1488},
