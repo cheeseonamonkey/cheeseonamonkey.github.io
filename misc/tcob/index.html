@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCOB.today — Taking Care Of Business (today)</title>
+<meta name="description" content="tcob.today for sale, $395. tcb.today is FREE with it. Taking care of business (today).">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#000; color:#fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height:1.45; overflow-x:hidden; }
+  main { max-width: 42rem; margin: 0 auto; padding: 1.25rem; }
+  .hero { min-height: 92svh; display:flex; flex-direction:column; justify-content:center; }
+  .hero h1 { font-weight: 900; text-transform: uppercase; letter-spacing:-0.02em; line-height:0.95;
+             font-size: clamp(3.2rem, 17.5vw, 8.5rem); }
+  .hero h1 .w { display:block; animation: slam .5s cubic-bezier(.2,1.4,.4,1) both; }
+  .hero h1 .w:nth-child(2){ animation-delay:.12s } .hero h1 .w:nth-child(3){ animation-delay:.24s }
+  .hero h1 .today { display:block; text-transform:none; font-style:italic; font-weight:700;
+                    animation: slam .5s cubic-bezier(.2,1.4,.4,1) .4s both; }
+  @keyframes slam { from { transform: translateY(-.35em) scale(1.06); opacity:0; } to { transform:none; opacity:1; } }
+  .today-inner { display:inline-block; animation: wiggle 2.4s ease-in-out 1.2s infinite; transform-origin: left bottom; }
+  @keyframes wiggle { 0%,88%,100% { transform: rotate(0); } 92% { transform: rotate(-2.5deg); } 96% { transform: rotate(1.5deg); } }
+  .ticker { border-top:2px solid #fff; border-bottom:2px solid #fff; overflow:hidden; white-space:nowrap;
+            padding:.45rem 0; font-weight:800; text-transform:uppercase; letter-spacing:.08em; }
+  .ticker div { display:inline-block; padding-left:100%; animation: tick 16s linear infinite; }
+  @keyframes tick { to { transform: translateX(-100%); } }
+  .below { padding: 2rem 0 3rem; display:flex; flex-direction:column; gap:1.1rem; font-size:1.05rem; }
+  .below .price { font-size: 1.6rem; font-weight: 800; }
+  .below .free { font-size: 1.6rem; font-weight: 900; }
+  .below .free s { opacity:.45; font-weight:600; }
+  .below ul { list-style:none; }
+  .below li { padding:.25rem 0; }
+  .below li span { float:right; font-weight:700; }
+  .below a { color:#fff; }
+  .below a:hover { background:#fff; color:#000; text-decoration:none; }
+  .dim { opacity:.55; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <h1><span class="w">Taking</span><span class="w">care of</span><span class="w">business</span><span class="today"><span class="today-inner">(today).</span></span></h1>
+  </div>
+</main>
+<div class="ticker"><div>Taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp; taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp; taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp;</div></div>
+<main>
+  <div class="below">
+    <p class="price">tcob.today — $395.</p>
+    <p><a href="https://www.namecheap.com/domains/marketplace/" rel="noopener">Buy it on Namecheap →</a><br>
+       or email <a href="mailto:domain@tcob.today">domain@tcob.today</a></p>
+    <ul id="prices-list"></ul>
+    <p style="margin-top:1.5rem;">Oh — and we'll throw in <strong>tcb.today</strong> for free.</p>
+    <p class="dim">The other spelling, as an add-on. Its cousins are out there asking real money:</p>
+    <ul id="tcb-list" class="dim"></ul>
+    <p class="dim">Comparables: Namecheap searches for “TCOB” and “TCB”, checked Dec 12, 2026. Premium asking prices, not sales. tcob.today registered through May 29, 2027 · tcb.today through Dec 12, 2027.</p>
+  </div>
+</main>
+<script>
+  const fallback = {"bundle":{"price":395},"comparables":[
+    {"domain":"tcob.org","price":4850},{"domain":"tcob.net","price":1488},
+    {"domain":"tcob.xyz","price":1450},{"domain":"tcob.us","price":1450},
+    {"domain":"tcob.inc","price":498},{"domain":"tcob.co","price":130},
+    {"domain":"tcb.me","price":990}],
+   "tcb_comparables":[
+    {"domain":"tcb.co","price":20991},{"domain":"tcb.tech","price":13000},
+    {"domain":"tcb.app","price":2500}]};
+  function render(data){
+    document.getElementById('prices-list').innerHTML =
+      data.comparables.map(c => '<li>' + c.domain + ' <span>$' + c.price.toLocaleString('en-US') + '</span></li>').join('');
+    document.getElementById('tcb-list').innerHTML =
+      (data.tcb_comparables || []).map(c => '<li>' + c.domain + ' <span>$' + c.price.toLocaleString('en-US') + '</span></li>').join('')
+      + '<li>tcb.today <span>FREE, with tcob.today</span></li>';
+  }
+  fetch('prices.json').then(r => r.ok ? r.json() : Promise.reject()).then(render).catch(() => render(fallback));
+</script>
+</body>
+</html>
