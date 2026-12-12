@@ -168,6 +168,20 @@
       + '<li>tcb.today <span>FREE, with tcob.today</span></li>';
   }
   fetch('prices.json').then(r => r.ok ? r.json() : Promise.reject()).then(render).catch(() => render(fallback));
+
+  /* Per-network ad measurement: a visit with ?utm_source=bamify (etc.)
+     also fires a GoatCounter event at path tcob-ad/<source>. */
+  (function(){
+    var s = new URLSearchParams(location.search).get('utm_source');
+    if (!s) return;
+    var tries = 0;
+    (function fire(){
+      if (window.goatcounter && goatcounter.count) {
+        goatcounter.count({ path: 'tcob-ad/' + s, event: true, title: 'TCOB ad visit: ' + s });
+      } else if (++tries < 12) setTimeout(fire, 300);
+    })();
+  })();
 </script>
+<script data-goatcounter="https://ffatty.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
