@@ -27,18 +27,14 @@
                  font-size: clamp(2.4rem, 12.5vw, 5.6rem); line-height:1;
                  display:inline-block; animation: wiggle 2.4s ease-in-out 1.2s infinite; transform-origin: left bottom; }
   @keyframes wiggle { 0%,88%,100% { transform: rotate(0); } 92% { transform: rotate(-2.5deg); } 96% { transform: rotate(1.5deg); } }
-  .hero .hint { margin-top:2.5rem; opacity:.4; font-size:.95rem; animation: slam .5s ease .7s both; }
-  .hero .reset-note { align-self:flex-end; text-align:right; margin-top:1.1rem; margin-right:2vw;
-    font-family:"Instrument Serif", Georgia, serif; font-style:italic; font-size:.55rem;
-    letter-spacing:.04em; color:#666; opacity:.55; animation: slam .5s ease .9s both; }
   .ticker { border-top:2px solid #fff; border-bottom:2px solid #fff; overflow:hidden; white-space:nowrap;
             padding:.45rem 0; font-weight:800; text-transform:uppercase; letter-spacing:.08em; }
   .ticker div { display:inline-block; padding-left:100%; animation: tick 16s linear infinite; }
   @keyframes tick { to { transform: translateX(-100%); } }
   .below { padding: 2rem 0 3rem; display:flex; flex-direction:column; gap:.8rem; font-size:1.05rem; text-align:left; }
   .below .price { font-size: 1.6rem; font-weight: 800; }
-  .below ul { list-style:none; font-size:.92rem; line-height:1.3; }
-  .below li { padding:.05rem 0; }
+  .below ul { list-style:none; }
+  .below li { padding:.25rem 0; }
   .below li span { float:right; font-weight:700; }
   .below a { color:#fff; }
   .below a:hover { background:#fff; color:#000; text-decoration:none; }
@@ -67,8 +63,6 @@
   <div class="hero" id="hero" role="button" tabindex="0" aria-label="Scroll down to buying information" title="↓ buying info">
     <h1><span class="w">Taking</span><span class="w">care of</span><span class="w">business.</span></h1>
     <div class="today"><span class="today-inner">(today!)</span></div>
-    <p class="hint">First touch takes you to the buying part. After that, the letters are yours.</p>
-    <p class="reset-note">double-tap puts them back</p>
   </div>
 </main>
 <div class="ticker"><div>Taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp; taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp; taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp;</div></div>
@@ -78,6 +72,7 @@
     <ul id="prices-list"></ul>
     <p><a href="https://www.namecheap.com/domains/marketplace/" rel="noopener">Buy it on Namecheap →</a><br>
        or email <a href="mailto:domain@tcob.today">domain@tcob.today</a></p>
+    <p class="dim">And the letters up top? They're yours. Drag them around. Double-tap puts them back.</p>
     <p class="pull">Oh — and we'll throw in <span class="tcb">tcb.today</span> for <span style="font-size:1.3em;">free</span>.</p>
     <p class="dim">The other spelling, as an add-on. Its cousins are out there asking real money:</p>
     <ul id="tcb-list" class="dim"></ul>
