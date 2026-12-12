@@ -68,7 +68,7 @@
 <div class="ticker"><div>Taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp; taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp; taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp;</div></div>
 <main>
   <div class="below" id="buy">
-    <p class="price">tcob.today — $368.</p>
+    <p class="price" id="price-line">tcob.today — $368.</p>
     <ul id="prices-list"></ul>
     <p><a href="https://www.namecheap.com/domains/marketplace/" rel="noopener">Buy it on Namecheap →</a><br>
        or email <a href="mailto:domain@tcob.today">domain@tcob.today</a></p>
@@ -156,6 +156,13 @@
     {"domain":"tcb.co","price":20991},{"domain":"tcb.tech","price":13000},
     {"domain":"tcb.app","price":2500}]};
   function render(data){
+    /* prices.json is the single source of truth — the repo variable.
+       Change bundle.price there and everything on this page follows. */
+    if (data.bundle && data.bundle.price) {
+      document.getElementById('price-line').textContent = 'tcob.today — $' + data.bundle.price + '.';
+      document.querySelector('meta[name="description"]').content =
+        'tcob.today for sale, $' + data.bundle.price + '. tcb.today is FREE with it. Taking care of business. (today!)';
+    }
     document.getElementById('prices-list').innerHTML =
       data.comparables.map(c => '<li>' + c.domain + ' <span>$' + c.price.toLocaleString('en-US') + '</span></li>').join('');
     document.getElementById('tcb-list').innerHTML =
