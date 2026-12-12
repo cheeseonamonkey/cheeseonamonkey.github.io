@@ -28,6 +28,9 @@
                  display:inline-block; animation: wiggle 2.4s ease-in-out 1.2s infinite; transform-origin: left bottom; }
   @keyframes wiggle { 0%,88%,100% { transform: rotate(0); } 92% { transform: rotate(-2.5deg); } 96% { transform: rotate(1.5deg); } }
   .hero .hint { margin-top:2.5rem; opacity:.4; font-size:.95rem; animation: slam .5s ease .7s both; }
+  .hero .reset-note { align-self:flex-end; text-align:right; margin-top:1.1rem; margin-right:2vw;
+    font-family:"Instrument Serif", Georgia, serif; font-style:italic; font-size:.55rem;
+    letter-spacing:.04em; color:#666; opacity:.55; animation: slam .5s ease .9s both; }
   .ticker { border-top:2px solid #fff; border-bottom:2px solid #fff; overflow:hidden; white-space:nowrap;
             padding:.45rem 0; font-weight:800; text-transform:uppercase; letter-spacing:.08em; }
   .ticker div { display:inline-block; padding-left:100%; animation: tick 16s linear infinite; }
@@ -64,7 +67,8 @@
   <div class="hero" id="hero" role="button" tabindex="0" aria-label="Scroll down to buying information" title="↓ buying info">
     <h1><span class="w">Taking</span><span class="w">care of</span><span class="w">business.</span></h1>
     <div class="today"><span class="today-inner">(today!)</span></div>
-    <p class="hint">First touch takes you to the buying part. After that, the letters are yours — drag them. Double-tap puts them back.</p>
+    <p class="hint">First touch takes you to the buying part. After that, the letters are yours.</p>
+    <p class="reset-note">double-tap puts them back</p>
   </div>
 </main>
 <div class="ticker"><div>Taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp; taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp; taking care of business &nbsp;•&nbsp; today &nbsp;•&nbsp;</div></div>
@@ -81,7 +85,14 @@
   </div>
 </main>
 <script>
-  const go = () => document.getElementById('buy').scrollIntoView({ behavior:'smooth', block:'start' });
+  /* Scroll just a tease: only until the bottom of the "$395." line peeks
+     into view, plus half a rem — never enough to expose what's under it. */
+  const go = () => {
+    const price = document.querySelector('#buy .price');
+    const r = price.getBoundingClientRect();
+    const target = window.scrollY + r.bottom - window.innerHeight + 8;
+    window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+  };
   const hero = document.getElementById('hero');
   /* The scroll happens exactly once: the first touch or hover, ever.
      After that the hero is just a toy. */
