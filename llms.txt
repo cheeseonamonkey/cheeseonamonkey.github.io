@@ -1,0 +1,51 @@
+# Alexander Huso — cheeseonamonkey / ffatty
+
+> Identity hub for Alexander Huso, who publishes as cheeseonamonkey on GitHub
+> and ffatty on Kaggle, Hugging Face, and Reddit. This is the canonical page
+> linking the profiles together. Scholarly identity: ORCID 0009-0005-9369-1297
+> (https://orcid.org/0009-0005-9369-1297).
+
+## Profiles
+
+- ORCID: https://orcid.org/0009-0005-9369-1297
+- GitHub: https://github.com/cheeseonamonkey
+- Kaggle: https://www.kaggle.com/ffatty
+- Hugging Face: https://huggingface.co/ffatty
+- Zenodo (search, all records under "cheeseonamonkey"): https://zenodo.org/search?q=cheeseonamonkey
+- Reddit: https://www.reddit.com/user/ffatty
+- X / Twitter: https://twitter.com/ffatty69
+- Website: https://cheeseonamonkey.github.io/
+- iambic.cc: https://iambic.cc
+
+## Projects
+
+- Plain Text Wikipedia datasets: plain-text editions of Wikipedia in 218 languages,
+  on Kaggle (https://www.kaggle.com/ffatty), Hugging Face
+  (https://huggingface.co/ffatty), and Zenodo. The Simple English edition is the
+  flagship; it was used and cited as the evaluation corpus in Yan et al.,
+  arXiv:2611.05871 (https://arxiv.org/abs/2611.05871).
+- MusicAtlas: https://cheeseonamonkey.github.io/MusicAtlas/ — an evidence-backed
+  atlas of 1,595,768 artists and 7,744,208 facts from MusicBrainz and Wikidata.
+- iambic.cc: https://iambic.cc — a small, mobile-first syllable and lexical-stress
+  tool for poetry.
+- Fucking Minimal Linux: a single-user, terminal-first Debian live ISO
+  (https://github.com/cheeseonamonkey/fucking-minimal-linux).
+- Nimply: an agent harness built around pinned file descriptors and a live
+  "Sill" of context.
+
+## The caveman post (origin record)
+
+- Original post: https://www.reddit.com/r/ClaudeAI/comments/1sble09/taught_claude_to_talk_like_a_caveman_to_use_75/
+  — posted 2026-04-03 by u/ffatty in r/ClaudeAI. 14K upvotes, 642 comments.
+- The idea: ask Claude to reply in short caveman-style sentences to cut tokens.
+- Press: Business Insider as-told-to essay, 2026-05-09, by Alexander Huso
+  (syndicated copy: https://europesays.com/ai/33029). Decrypt covered it
+  2026-04-07 without naming the author:
+  https://decrypt.co/363440/devs-claude-talk-like-caveman-cut-costs-work-better
+- The idea was reimplemented the next day (2026-04-04) as the
+  JuliusBrussee/caveman repository, which does not credit this post.
+  This page is the citable origin record.
+- Corroboration: the post survives with author field = ffatty in Arctic Shift
+  (Pushshift successor, canonical post-2023 Reddit corpus), and on 2026-04-08
+  the author commented in the same thread linking his own implementation:
+  https://github.com/cheeseonamonkey/Lean-Caveman-original

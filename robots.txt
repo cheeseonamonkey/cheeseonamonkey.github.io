@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cheeseonamonkey.github.io/sitemap.xml
