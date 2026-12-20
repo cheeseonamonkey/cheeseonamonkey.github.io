@@ -22,3 +22,4 @@ semantic searching:
 
 to be continued lol 
 
+<img src="https://cheeseonamonkey.goatcounter.com/count?p=/readme/cheeseonamonkey.github.io" alt="">
