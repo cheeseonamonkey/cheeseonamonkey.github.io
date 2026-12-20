@@ -349,4 +349,6 @@ $("importOld").onclick=()=>{const old=oldData();if(!old||!confirm("Import legacy
 $("export").onclick=()=>{const rows=["string,fret,test,attempt,cents,frame_spread,clarity,rms,time"];for(const [k,a] of Object.entries(state.data)){const [s,f,test]=k.split(":");a.forEach((x,i)=>rows.push([names[s],f,test,i+1,x.c,x.spread??"",x.clarity??"",x.rms??"",x.time?new Date(x.time).toISOString():""].join(",")))}download("fretcheck.csv","text/csv",rows.join("\n"))};$("json").onclick=()=>download("fretcheck.json","application/json",JSON.stringify(state,null,2));
 document.addEventListener("visibilitychange",()=>{if(document.hidden){stopTone();stop()}});window.addEventListener("pagehide",()=>{stopTone();stop()});
 sync();advance();
-</script></body></html>
+</script>
+<script data-goatcounter="https://cheeseonamonkey.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
